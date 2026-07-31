@@ -339,11 +339,11 @@ export default function Home() {
 
   async function renderPosterCanvas() {
     if (!posterRef.current) return;
-    const { toCanvas } = await import("html-to-image");
+    const { toSvg } = await import("html-to-image");
     const size =
       format === "a3"
-        ? { width: 1414, height: 1000, scale: 3 }
-        : { width: 1600, height: 900, scale: 2 };
+        ? { width: 1414, height: 1000, outputWidth: 4961, outputHeight: 3508 }
+        : { width: 1600, height: 900, outputWidth: 3840, outputHeight: 2160 };
     const exportHost = document.createElement("div");
     const exportPoster = posterRef.current.cloneNode(true) as HTMLDivElement;
     Object.assign(exportHost.style, {
@@ -366,7 +366,7 @@ export default function Home() {
     exportHost.appendChild(exportPoster);
     document.body.appendChild(exportHost);
 
-    let posterCanvas: HTMLCanvasElement;
+    let posterSvg: string;
     try {
       await document.fonts.ready;
       await new Promise<void>((resolve) =>
@@ -383,10 +383,9 @@ export default function Home() {
       ) {
         throw new Error("海报内容未铺满导出画布");
       }
-      posterCanvas = await toCanvas(exportPoster, {
+      posterSvg = await toSvg(exportPoster, {
         width: size.width,
         height: size.height,
-        pixelRatio: 1,
         backgroundColor: selectedTheme.palette.posterBg,
         style: {
           width: `${size.width}px`,
@@ -399,9 +398,17 @@ export default function Home() {
     } finally {
       exportHost.remove();
     }
+
+    const posterImage = new Image();
+    posterImage.decoding = "sync";
+    posterImage.src = posterSvg;
+    await new Promise<void>((resolve, reject) => {
+      posterImage.onload = () => resolve();
+      posterImage.onerror = () => reject(new Error("无法读取高清海报"));
+    });
     const outputCanvas = document.createElement("canvas");
-    outputCanvas.width = size.width * size.scale;
-    outputCanvas.height = size.height * size.scale;
+    outputCanvas.width = size.outputWidth;
+    outputCanvas.height = size.outputHeight;
     const context = outputCanvas.getContext("2d");
     if (!context) throw new Error("无法创建图片画布");
     context.fillStyle = selectedTheme.palette.posterBg;
@@ -409,7 +416,7 @@ export default function Home() {
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = "high";
     context.drawImage(
-      posterCanvas,
+      posterImage,
       0,
       0,
       outputCanvas.width,
@@ -423,7 +430,7 @@ export default function Home() {
     try {
       const outputCanvas = await renderPosterCanvas();
       if (!outputCanvas) return;
-      const dataUrl = outputCanvas.toDataURL("image/jpeg", 0.96);
+      const dataUrl = outputCanvas.toDataURL("image/jpeg", 0.98);
       const link = document.createElement("a");
       link.download = `${monthParts(month).monthNumber}月活动安排表-${format === "a3" ? "A3打印" : "电子屏"}.jpg`;
       link.href = dataUrl;
@@ -451,14 +458,14 @@ export default function Home() {
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
       pdf.addImage(
-        outputCanvas.toDataURL("image/jpeg", 0.96),
+        outputCanvas.toDataURL("image/jpeg", 0.98),
         "JPEG",
         0,
         0,
         pageWidth,
         pageHeight,
         undefined,
-        "FAST",
+        "NONE",
       );
       pdf.save(
         `${monthParts(month).monthNumber}月活动安排表-${format === "a3" ? "A3打印" : "电子屏"}.pdf`,
@@ -873,7 +880,7 @@ export default function Home() {
             </div>
           </div>
           <p className="preview-note">
-            JPG 与 PDF 都会导出完整海报背景；A3模式适合直接交付打印。
+            电子屏导出4K画质；A3导出300 DPI，JPG与PDF均包含完整海报背景。
           </p>
         </section>
       </section>
