@@ -765,17 +765,95 @@ select:focus {
   background: #5d8fc8;
 }
 
-.density-medium .day-activities {
-  gap: 2px;
+.activity-count-1 .day-activities {
+  gap: 0;
+  padding-top: clamp(1px, 0.12cqw, 2px);
 }
 
-.density-high .day-activities {
+.activity-count-1 .poster-activity p {
+  margin-bottom: clamp(2px, 0.28cqw, 5px);
+  font-size: clamp(8px, 0.88cqw, 14px);
+}
+
+.activity-count-1 .category-tag {
+  padding: clamp(2px, 0.23cqw, 4px) clamp(3px, 0.42cqw, 7px);
+  font-size: clamp(9px, 1.04cqw, 17px);
+  line-height: 1.14;
+}
+
+.activity-count-2 .day-activities {
+  gap: clamp(3px, 0.48cqw, 8px);
+}
+
+.activity-count-2 .poster-activity p {
+  margin-bottom: clamp(1px, 0.2cqw, 3px);
+  font-size: clamp(7px, 0.74cqw, 12px);
+}
+
+.activity-count-2 .category-tag {
+  font-size: clamp(7px, 0.86cqw, 14px);
+}
+
+.activity-count-3 .day-activities {
+  gap: clamp(1px, 0.16cqw, 3px);
+}
+
+.activity-count-3 .poster-activity p {
+  margin-bottom: 1px;
+  font-size: clamp(5px, 0.57cqw, 9px);
+  line-height: 1;
+}
+
+.activity-count-3 .category-tag {
+  padding: 1px clamp(2px, 0.26cqw, 4px);
+  font-size: clamp(5px, 0.66cqw, 10px);
+  line-height: 1.08;
+}
+
+.activity-count-4 .day-activities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(2px, 0.22cqw, 4px) clamp(3px, 0.34cqw, 6px);
+}
+
+.activity-count-4 .poster-activity {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.activity-count-4 .poster-activity p {
+  display: flex;
+  flex-wrap: wrap;
   gap: 1px;
+  margin-bottom: 1px;
+  font-size: clamp(4px, 0.48cqw, 8px);
+  line-height: 1;
+  white-space: normal;
 }
 
-.density-high .poster-activity p,
-.density-high .category-tag {
-  font-size: clamp(4px, 0.56cqw, 9px);
+.activity-count-4 .poster-activity p i {
+  width: clamp(3px, 0.28cqw, 5px);
+}
+
+.activity-count-4 .poster-activity p strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity-count-4 .poster-activity p span {
+  flex-basis: 100%;
+  padding-left: clamp(4px, 0.42cqw, 7px);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.activity-count-4 .category-tag {
+  padding: 1px clamp(2px, 0.2cqw, 3px);
+  font-size: clamp(4px, 0.52cqw, 8px);
+  line-height: 1.05;
 }
 
 .poster-a3 .poster-header {
@@ -784,14 +862,6 @@ select:focus {
 
 .poster-a3 .calendar-cell h3 {
   font-size: clamp(9px, 1.35cqw, 22px);
-}
-
-.poster-a3 .poster-activity p {
-  font-size: clamp(6px, 0.68cqw, 11px);
-}
-
-.poster-a3 .category-tag {
-  font-size: clamp(6px, 0.75cqw, 12px);
 }
 
 .preview-note {

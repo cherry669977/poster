@@ -834,14 +834,13 @@ export default function Home() {
                   >
                     {row.map((day) => {
                       const dayActivities = grouped.get(dateKey(month, day)) ?? [];
-                      const density =
-                        dayActivities.length >= 4
-                          ? "density-high"
-                          : dayActivities.length === 3
-                            ? "density-medium"
-                            : "";
+                      const activityCount = Math.min(dayActivities.length, 4);
                       return (
-                        <article className={`calendar-cell ${density}`} key={day}>
+                        <article
+                          className={`calendar-cell activity-count-${activityCount}`}
+                          data-activity-count={dayActivities.length}
+                          key={day}
+                        >
                           <h3>
                             <strong>{String(day).padStart(2, "0")}</strong>
                             <span>/{dayLabel(month, day)}</span>
