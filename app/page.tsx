@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { parseActivityWorkbook } from "./excel-import";
 
 type Category = "政治类" | "治理类" | "服务类";
 type OutputFormat = "screen" | "a3";
@@ -177,8 +184,11 @@ export default function Home() {
   const [format, setFormat] = useState<OutputFormat>("screen");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [message, setMessage] = useState("正在读取本月活动…");
   const posterRef = useRef<HTMLDivElement>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
+  const skipMonthLoadRef = useRef<string | null>(null);
   const themes = useMemo(() => [...builtInThemes, ...customThemes], [customThemes]);
   const selectedTheme =
     themes.find((theme) => theme.id === config.theme) ?? builtInThemes[0];
@@ -195,6 +205,12 @@ export default function Home() {
   }, [activities]);
 
   useEffect(() => {
+    if (skipMonthLoadRef.current === month) {
+      skipMonthLoadRef.current = null;
+      setLoading(false);
+      return;
+    }
+
     const controller = new AbortController();
     setLoading(true);
     setMessage("正在读取本月活动…");
@@ -233,6 +249,42 @@ export default function Home() {
     setActivities((rows) => sortActivities([...rows, { ...draft, title: draft.title.trim() }]));
     setDraft({ ...makeActivity(month), date: draft.date, category: draft.category });
     setMessage("已加入列表，记得点击“保存本月”");
+  }
+
+  async function importExcel(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      setMessage("Excel 文件不能超过 10 MB");
+      return;
+    }
+
+    setImporting(true);
+    setMessage(`正在读取 ${file.name}…`);
+    try {
+      const { year } = monthParts(month);
+      const imported = parseActivityWorkbook(await file.arrayBuffer(), year);
+      const importedActivities: Activity[] = imported.activities.map((activity) => ({
+        ...activity,
+        id: newId(),
+        category: activity.category as Category,
+      }));
+
+      if (imported.month !== month) {
+        skipMonthLoadRef.current = imported.month;
+        setMonth(imported.month);
+      }
+      setActivities(sortActivities(importedActivities));
+      setDraft(makeActivity(imported.month));
+      setMessage(
+        `已从 ${file.name} 导入 ${importedActivities.length} 项活动（${imported.daysInMonth} 天），确认后点击“保存本月”`,
+      );
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Excel 导入失败");
+    } finally {
+      setImporting(false);
+    }
   }
 
   function updateActivity(id: string, patch: Partial<Activity>) {
@@ -615,6 +667,27 @@ export default function Home() {
                 <p>每项活动填写一行</p>
               </div>
             </div>
+            <div className="excel-import">
+              <div>
+                <strong>批量导入 Excel</strong>
+                <p>支持 28、30、31 天活动模板，导入后替换当前未保存列表。</p>
+              </div>
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                onChange={importExcel}
+                hidden
+              />
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                disabled={importing || loading}
+              >
+                {importing ? "正在导入…" : "导入 Excel 模板"}
+              </button>
+            </div>
             <div className="form-grid">
               <label className="wide-field">
                 <span>日期</span>
@@ -750,6 +823,9 @@ export default function Home() {
                         updateActivity(activity.id, { location: event.target.value })
                       }
                     >
+                      {!activityTypes.includes(activity.location) && (
+                        <option>{activity.location}</option>
+                      )}
                       {activityTypes.map((activityType) => (
                         <option key={activityType}>{activityType}</option>
                       ))}
