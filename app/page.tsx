@@ -130,19 +130,17 @@ function monthParts(month: string) {
   return { year, monthNumber };
 }
 
-function buildCalendar(month: string) {
+function buildPosterRows(month: string) {
   const { year, monthNumber } = monthParts(month);
   const daysInMonth = new Date(year, monthNumber, 0).getDate();
-  const jsWeekday = new Date(year, monthNumber - 1, 1).getDay();
-  const mondayOffset = (jsWeekday + 6) % 7;
-  const totalCells = Math.ceil((mondayOffset + daysInMonth) / 7) * 7;
-  return {
-    weeks: totalCells / 7,
-    days: Array.from({ length: totalCells }, (_, index) => {
-      const day = index - mondayOffset + 1;
-      return day >= 1 && day <= daysInMonth ? day : null;
-    }),
-  };
+  const days = Array.from({ length: daysInMonth }, (_, index) => index + 1);
+  return [
+    days.slice(0, 6),
+    days.slice(6, 12),
+    days.slice(12, 18),
+    days.slice(18, 24),
+    days.slice(24),
+  ];
 }
 
 function dayLabel(month: string, day: number) {
@@ -185,7 +183,7 @@ export default function Home() {
   const selectedTheme =
     themes.find((theme) => theme.id === config.theme) ?? builtInThemes[0];
 
-  const calendar = useMemo(() => buildCalendar(month), [month]);
+  const posterRows = useMemo(() => buildPosterRows(month), [month]);
   const grouped = useMemo(() => {
     const map = new Map<string, Activity[]>();
     sortActivities(activities).forEach((activity) => {
@@ -353,7 +351,7 @@ export default function Home() {
         width: size.width,
         height: size.height,
         pixelRatio: size.pixelRatio,
-        backgroundColor: "#ffffff",
+        backgroundColor: selectedTheme.palette.posterBg,
         style: {
           width: `${size.width}px`,
           height: `${size.height}px`,
@@ -726,47 +724,55 @@ export default function Home() {
                 </div>
               </header>
 
-              <div
-                className="calendar-grid"
-                style={{ "--weeks": calendar.weeks } as React.CSSProperties}
-              >
-                {calendar.days.map((day, index) => {
-                  if (!day) return <div className="calendar-cell blank-cell" key={`blank-${index}`} />;
-                  const dayActivities = grouped.get(dateKey(month, day)) ?? [];
-                  const density =
-                    dayActivities.length >= 4
-                      ? "density-high"
-                      : dayActivities.length === 3
-                        ? "density-medium"
-                        : "";
-                  return (
-                    <article className={`calendar-cell ${density}`} key={day}>
-                      <h3>
-                        <strong>{String(day).padStart(2, "0")}</strong>
-                        <span>/{dayLabel(month, day)}</span>
-                      </h3>
-                      <div className="day-activities">
-                        {dayActivities.map((activity) => (
-                          <div className="poster-activity" key={activity.id}>
-                            <p>
-                              <i />
-                              <strong>
-                                {activity.startTime}
-                                {activity.endTime ? `–${activity.endTime}` : ""}
-                              </strong>
-                              {activity.location && <span>/ {activity.location}</span>}
-                            </p>
-                            <b
-                              className={`category-tag tag-${activity.category}`}
-                            >
-                              {activity.title}
-                            </b>
+              <div className="calendar-grid">
+                {posterRows.map((row, rowIndex) => (
+                  <div
+                    className="calendar-row"
+                    key={`row-${rowIndex}`}
+                    style={
+                      {
+                        "--columns": Math.max(6, row.length),
+                      } as React.CSSProperties
+                    }
+                  >
+                    {row.map((day) => {
+                      const dayActivities = grouped.get(dateKey(month, day)) ?? [];
+                      const density =
+                        dayActivities.length >= 4
+                          ? "density-high"
+                          : dayActivities.length === 3
+                            ? "density-medium"
+                            : "";
+                      return (
+                        <article className={`calendar-cell ${density}`} key={day}>
+                          <h3>
+                            <strong>{String(day).padStart(2, "0")}</strong>
+                            <span>/{dayLabel(month, day)}</span>
+                          </h3>
+                          <div className="day-activities">
+                            {dayActivities.map((activity) => (
+                              <div className="poster-activity" key={activity.id}>
+                                <p>
+                                  <i />
+                                  <strong>
+                                    {activity.startTime}
+                                    {activity.endTime ? `–${activity.endTime}` : ""}
+                                  </strong>
+                                  {activity.location && <span>/ {activity.location}</span>}
+                                </p>
+                                <b
+                                  className={`category-tag tag-${activity.category}`}
+                                >
+                                  {activity.title}
+                                </b>
+                              </div>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                    </article>
-                  );
-                })}
+                        </article>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
