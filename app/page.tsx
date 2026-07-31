@@ -337,27 +337,93 @@ export default function Home() {
     }
   }
 
-  async function downloadImage() {
+  async function renderPosterCanvas() {
     if (!posterRef.current) return;
-    setMessage("正在生成高清图片…");
+    const { toCanvas } = await import("html-to-image");
+    const size =
+      format === "a3"
+        ? { width: 1414, height: 1000, scale: 3 }
+        : { width: 1600, height: 900, scale: 2 };
+    const exportHost = document.createElement("div");
+    const exportPoster = posterRef.current.cloneNode(true) as HTMLDivElement;
+    Object.assign(exportHost.style, {
+      position: "fixed",
+      left: "-100000px",
+      top: "0",
+      width: `${size.width}px`,
+      height: `${size.height}px`,
+      overflow: "hidden",
+      pointerEvents: "none",
+      zIndex: "-1",
+    });
+    Object.assign(exportPoster.style, {
+      width: `${size.width}px`,
+      height: `${size.height}px`,
+      maxWidth: "none",
+      aspectRatio: "auto",
+      boxShadow: "none",
+    });
+    exportHost.appendChild(exportPoster);
+    document.body.appendChild(exportHost);
+
+    let posterCanvas: HTMLCanvasElement;
     try {
-      const { toJpeg } = await import("html-to-image");
-      const size =
-        format === "a3"
-          ? { width: 1414, height: 1000, pixelRatio: 3 }
-          : { width: 1600, height: 900, pixelRatio: 2 };
-      const dataUrl = await toJpeg(posterRef.current, {
-        quality: 0.96,
+      await document.fonts.ready;
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
+      const posterBounds = exportPoster.getBoundingClientRect();
+      const calendarBounds = exportPoster
+        .querySelector(".calendar-grid")
+        ?.getBoundingClientRect();
+      if (
+        !calendarBounds ||
+        calendarBounds.width < posterBounds.width * 0.94 ||
+        calendarBounds.height < posterBounds.height * 0.78
+      ) {
+        throw new Error("海报内容未铺满导出画布");
+      }
+      posterCanvas = await toCanvas(exportPoster, {
         width: size.width,
         height: size.height,
-        pixelRatio: size.pixelRatio,
+        pixelRatio: 1,
         backgroundColor: selectedTheme.palette.posterBg,
         style: {
           width: `${size.width}px`,
           height: `${size.height}px`,
           maxWidth: "none",
+          aspectRatio: "auto",
+          boxShadow: "none",
         },
       });
+    } finally {
+      exportHost.remove();
+    }
+    const outputCanvas = document.createElement("canvas");
+    outputCanvas.width = size.width * size.scale;
+    outputCanvas.height = size.height * size.scale;
+    const context = outputCanvas.getContext("2d");
+    if (!context) throw new Error("无法创建图片画布");
+    context.fillStyle = selectedTheme.palette.posterBg;
+    context.fillRect(0, 0, outputCanvas.width, outputCanvas.height);
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(
+      posterCanvas,
+      0,
+      0,
+      outputCanvas.width,
+      outputCanvas.height,
+    );
+    return outputCanvas;
+  }
+
+  async function downloadImage() {
+    setMessage("正在生成高清图片…");
+    try {
+      const outputCanvas = await renderPosterCanvas();
+      if (!outputCanvas) return;
+      const dataUrl = outputCanvas.toDataURL("image/jpeg", 0.96);
       const link = document.createElement("a");
       link.download = `${monthParts(month).monthNumber}月活动安排表-${format === "a3" ? "A3打印" : "电子屏"}.jpg`;
       link.href = dataUrl;
@@ -368,8 +434,39 @@ export default function Home() {
     }
   }
 
-  function printPoster() {
-    window.print();
+  async function exportPdf() {
+    setMessage("正在生成 PDF…");
+    try {
+      const [outputCanvas, { jsPDF }] = await Promise.all([
+        renderPosterCanvas(),
+        import("jspdf"),
+      ]);
+      if (!outputCanvas) return;
+      const pdf = new jsPDF({
+        orientation: "landscape",
+        unit: "mm",
+        format: format === "a3" ? "a3" : [320, 180],
+        compress: true,
+      });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      pdf.addImage(
+        outputCanvas.toDataURL("image/jpeg", 0.96),
+        "JPEG",
+        0,
+        0,
+        pageWidth,
+        pageHeight,
+        undefined,
+        "FAST",
+      );
+      pdf.save(
+        `${monthParts(month).monthNumber}月活动安排表-${format === "a3" ? "A3打印" : "电子屏"}.pdf`,
+      );
+      setMessage("PDF 已下载");
+    } catch {
+      setMessage("PDF 生成失败，请稍后重试");
+    }
   }
 
   return (
@@ -682,8 +779,8 @@ export default function Home() {
               <button className="secondary-button" onClick={downloadImage}>
                 下载 JPG
               </button>
-              <button className="dark-button" onClick={printPoster}>
-                打印 / PDF
+              <button className="secondary-button" onClick={exportPdf}>
+                导出 PDF
               </button>
             </div>
           </div>
@@ -777,7 +874,7 @@ export default function Home() {
             </div>
           </div>
           <p className="preview-note">
-            A3打印建议选择“打印 / PDF”，在打印窗口中选择横向、无边距和背景图形。
+            JPG 与 PDF 都会导出完整海报背景；A3模式适合直接交付打印。
           </p>
         </section>
       </section>

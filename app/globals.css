@@ -86,7 +86,6 @@ button {
 
 .primary-button,
 .secondary-button,
-.dark-button,
 .add-button {
   border: 0;
   border-radius: 10px;
@@ -96,7 +95,6 @@ button {
 
 .primary-button:hover,
 .secondary-button:hover,
-.dark-button:hover,
 .add-button:hover {
   transform: translateY(-1px);
 }
@@ -508,8 +506,7 @@ select:focus {
   background: #1a265e;
 }
 
-.secondary-button,
-.dark-button {
+.secondary-button {
   min-height: 38px;
   padding: 0 13px;
   font-size: 11px;
@@ -519,11 +516,6 @@ select:focus {
   border: 1px solid #d7dce7;
   color: #263154;
   background: #fff;
-}
-
-.dark-button {
-  color: #fff;
-  background: #17204c;
 }
 
 .preview-stage {
