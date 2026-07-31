@@ -213,7 +213,13 @@ select:focus {
   gap: 8px;
 }
 
+.theme-card-wrap {
+  position: relative;
+  min-width: 0;
+}
+
 .theme-card {
+  width: 100%;
   min-width: 0;
   padding: 7px;
   border: 1px solid #dfe3ed;
@@ -221,6 +227,30 @@ select:focus {
   color: var(--ink);
   text-align: left;
   background: #fff;
+}
+
+.delete-theme {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(34, 42, 70, 0.72);
+  font-size: 15px;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.theme-card-wrap:hover .delete-theme,
+.delete-theme:focus-visible {
+  opacity: 1;
 }
 
 .theme-card.is-selected {

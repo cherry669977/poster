@@ -126,3 +126,29 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export async function DELETE(request: Request) {
+  try {
+    const id = new URL(request.url).searchParams.get("id");
+    if (!id?.startsWith("custom-") || id.length > 80) {
+      return Response.json({ error: "只能删除自定义模板" }, { status: 400 });
+    }
+
+    const db = env.DB;
+    await ensureTable(db);
+    const result = await db
+      .prepare("DELETE FROM poster_templates WHERE id = ?")
+      .bind(id)
+      .run();
+
+    if (!result.meta.changes) {
+      return Response.json({ error: "模板不存在或已删除" }, { status: 404 });
+    }
+    return Response.json({ ok: true });
+  } catch (error) {
+    return Response.json(
+      { error: error instanceof Error ? error.message : "删除模板失败" },
+      { status: 500 },
+    );
+  }
+}

@@ -312,6 +312,31 @@ export default function Home() {
     }
   }
 
+  async function deleteTemplate(theme: PosterTheme) {
+    if (!theme.custom) return;
+    const confirmed = window.confirm(
+      `确定删除“${theme.name}”吗？已录入的活动不会受到影响。`,
+    );
+    if (!confirmed) return;
+
+    setMessage("正在删除模板…");
+    try {
+      const response = await fetch(
+        `/api/templates?id=${encodeURIComponent(theme.id)}`,
+        { method: "DELETE" },
+      );
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "删除失败");
+      setCustomThemes((current) => current.filter((item) => item.id !== theme.id));
+      if (config.theme === theme.id) {
+        setConfig((current) => ({ ...current, theme: "classic" }));
+      }
+      setMessage("模板已删除，活动数据不受影响");
+    } catch {
+      setMessage("删除模板失败，请稍后重试");
+    }
+  }
+
   async function downloadImage() {
     if (!posterRef.current) return;
     setMessage("正在生成高清图片…");
@@ -389,22 +414,35 @@ export default function Home() {
             </div>
             <div className="theme-grid">
               {themes.map((theme) => (
-                <button
-                  key={theme.id}
-                  className={`theme-card theme-card-${theme.id} ${
-                    config.theme === theme.id ? "is-selected" : ""
-                  }`}
-                  onClick={() => setConfig((current) => ({ ...current, theme: theme.id }))}
-                >
-                  <span
-                    className="theme-swatch"
-                    style={{
-                      background: `linear-gradient(135deg, ${theme.palette.posterBg} 0 48%, ${theme.palette.cellBg} 49% 78%, ${theme.palette.headerAccent} 79%)`,
-                    }}
-                  />
-                  <strong>{theme.name}</strong>
-                  <small>{theme.note}</small>
-                </button>
+                <div className="theme-card-wrap" key={theme.id}>
+                  <button
+                    className={`theme-card theme-card-${theme.id} ${
+                      config.theme === theme.id ? "is-selected" : ""
+                    }`}
+                    onClick={() =>
+                      setConfig((current) => ({ ...current, theme: theme.id }))
+                    }
+                  >
+                    <span
+                      className="theme-swatch"
+                      style={{
+                        background: `linear-gradient(135deg, ${theme.palette.posterBg} 0 48%, ${theme.palette.cellBg} 49% 78%, ${theme.palette.headerAccent} 79%)`,
+                      }}
+                    />
+                    <strong>{theme.name}</strong>
+                    <small>{theme.note}</small>
+                  </button>
+                  {theme.custom && (
+                    <button
+                      className="delete-theme"
+                      onClick={() => deleteTemplate(theme)}
+                      aria-label={`删除模板${theme.name}`}
+                      title="删除模板"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
             {showThemeBuilder && (
