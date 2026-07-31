@@ -369,6 +369,19 @@ export default function Home() {
     let posterSvg: string;
     try {
       await document.fonts.ready;
+      await Promise.all(
+        Array.from(exportPoster.querySelectorAll("img")).map(
+          (image) =>
+            new Promise<void>((resolve, reject) => {
+              if (image.complete && image.naturalWidth > 0) {
+                resolve();
+                return;
+              }
+              image.onload = () => resolve();
+              image.onerror = () => reject(new Error("海报Logo加载失败"));
+            }),
+        ),
+      );
       await new Promise<void>((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
       );
@@ -812,8 +825,12 @@ export default function Home() {
             >
               <header className="poster-header">
                 <div className="poster-brand">
-                  <strong>{config.stationName}</strong>
-                  <span>{config.subtitle}</span>
+                  <img
+                    src="/tangzhen-logo.png"
+                    alt="家在唐镇 乐唐党群服务站 给生活加点 TANG"
+                    width="852"
+                    height="130"
+                  />
                 </div>
                 <h2>
                   <b>{monthParts(month).monthNumber}</b>月活动安排表
