@@ -1,0 +1,733 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+
+type Category = "政治类" | "治理类" | "服务类";
+type OutputFormat = "screen" | "a3";
+
+type Activity = {
+  id: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  location: string;
+  title: string;
+  category: Category;
+};
+
+type ScheduleConfig = {
+  theme: string;
+  stationName: string;
+  subtitle: string;
+};
+
+type ThemePalette = {
+  posterBg: string;
+  cellBg: string;
+  cellBorder: string;
+  titleColor: string;
+  headerColor: string;
+  headerAccent: string;
+  bodyInk: string;
+  mutedInk: string;
+};
+
+type PosterTheme = {
+  id: string;
+  name: string;
+  note: string;
+  palette: ThemePalette;
+  custom?: boolean;
+};
+
+const categories: Array<{ id: Category; color: string }> = [
+  { id: "政治类", color: "#ef2929" },
+  { id: "治理类", color: "#39a91b" },
+  { id: "服务类", color: "#5d8fc8" },
+];
+
+const builtInThemes: PosterTheme[] = [
+  {
+    id: "classic",
+    name: "经典蓝",
+    note: "延续现有海报风格",
+    palette: {
+      posterBg: "#152063",
+      cellBg: "#ffffff",
+      cellBorder: "#152063",
+      titleColor: "#f59a00",
+      headerColor: "#ffffff",
+      headerAccent: "#fff100",
+      bodyInk: "#14205b",
+      mutedInk: "#4e587d",
+    },
+  },
+  {
+    id: "civic",
+    name: "清新政务",
+    note: "明亮、清晰、现代",
+    palette: {
+      posterBg: "#e9f1ee",
+      cellBg: "#ffffff",
+      cellBorder: "#0c7167",
+      titleColor: "#bd7f17",
+      headerColor: "#123f43",
+      headerAccent: "#0c7167",
+      bodyInk: "#183f43",
+      mutedInk: "#4b696a",
+    },
+  },
+  {
+    id: "festival",
+    name: "节庆红",
+    note: "适合节日和重点活动",
+    palette: {
+      posterBg: "#941b23",
+      cellBg: "#fffaf0",
+      cellBorder: "#941b23",
+      titleColor: "#b21d28",
+      headerColor: "#fff8df",
+      headerAccent: "#ffd866",
+      bodyInk: "#541c22",
+      mutedInk: "#7d5052",
+    },
+  },
+];
+
+const defaultConfig: ScheduleConfig = {
+  theme: "classic",
+  stationName: "家在唐镇",
+  subtitle: "乐唐党群服务站 · 给生活加点 TANG~",
+};
+
+function localMonth() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function newId() {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function makeActivity(month: string): Activity {
+  return {
+    id: newId(),
+    date: `${month}-01`,
+    startTime: "09:00",
+    endTime: "10:00",
+    location: "社区学校",
+    title: "",
+    category: "服务类",
+  };
+}
+
+function monthParts(month: string) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return { year, monthNumber };
+}
+
+function buildCalendar(month: string) {
+  const { year, monthNumber } = monthParts(month);
+  const daysInMonth = new Date(year, monthNumber, 0).getDate();
+  const jsWeekday = new Date(year, monthNumber - 1, 1).getDay();
+  const mondayOffset = (jsWeekday + 6) % 7;
+  const totalCells = Math.ceil((mondayOffset + daysInMonth) / 7) * 7;
+  return {
+    weeks: totalCells / 7,
+    days: Array.from({ length: totalCells }, (_, index) => {
+      const day = index - mondayOffset + 1;
+      return day >= 1 && day <= daysInMonth ? day : null;
+    }),
+  };
+}
+
+function dayLabel(month: string, day: number) {
+  const { year, monthNumber } = monthParts(month);
+  return ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][
+    new Date(year, monthNumber - 1, day).getDay()
+  ];
+}
+
+function dateKey(month: string, day: number) {
+  return `${month}-${String(day).padStart(2, "0")}`;
+}
+
+function sortActivities(rows: Activity[]) {
+  return [...rows].sort((a, b) =>
+    `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`),
+  );
+}
+
+export default function Home() {
+  const [month, setMonth] = useState(localMonth);
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [config, setConfig] = useState<ScheduleConfig>(defaultConfig);
+  const [customThemes, setCustomThemes] = useState<PosterTheme[]>([]);
+  const [showThemeBuilder, setShowThemeBuilder] = useState(false);
+  const [themeDraft, setThemeDraft] = useState<PosterTheme>({
+    id: "",
+    name: "我的新模板",
+    note: "自定义配色",
+    palette: { ...builtInThemes[0].palette },
+    custom: true,
+  });
+  const [draft, setDraft] = useState<Activity>(() => makeActivity(localMonth()));
+  const [format, setFormat] = useState<OutputFormat>("screen");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("正在读取本月活动…");
+  const posterRef = useRef<HTMLDivElement>(null);
+  const themes = useMemo(() => [...builtInThemes, ...customThemes], [customThemes]);
+  const selectedTheme =
+    themes.find((theme) => theme.id === config.theme) ?? builtInThemes[0];
+
+  const calendar = useMemo(() => buildCalendar(month), [month]);
+  const grouped = useMemo(() => {
+    const map = new Map<string, Activity[]>();
+    sortActivities(activities).forEach((activity) => {
+      const rows = map.get(activity.date) ?? [];
+      rows.push(activity);
+      map.set(activity.date, rows);
+    });
+    return map;
+  }, [activities]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setMessage("正在读取本月活动…");
+    Promise.all([
+      fetch(`/api/schedule?month=${encodeURIComponent(month)}`, {
+        signal: controller.signal,
+      }),
+      fetch("/api/templates", { signal: controller.signal }),
+    ])
+      .then(async ([scheduleResponse, templateResponse]) => {
+        const payload = await scheduleResponse.json();
+        const templatePayload = await templateResponse.json();
+        if (!scheduleResponse.ok) throw new Error(payload.error ?? "读取失败");
+        if (templateResponse.ok) setCustomThemes(templatePayload.templates ?? []);
+        setActivities(payload.activities ?? []);
+        setConfig({ ...defaultConfig, ...(payload.config ?? {}) });
+        setDraft(makeActivity(month));
+        setMessage(payload.activities?.length ? "已同步线上数据" : "本月还没有活动");
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") setMessage("暂时无法连接，请稍后重试");
+      })
+      .finally(() => setLoading(false));
+    return () => controller.abort();
+  }, [month]);
+
+  function updateDraft<K extends keyof Activity>(key: K, value: Activity[K]) {
+    setDraft((current) => ({ ...current, [key]: value }));
+  }
+
+  function addActivity() {
+    if (!draft.title.trim()) {
+      setMessage("请先填写活动名称");
+      return;
+    }
+    setActivities((rows) => sortActivities([...rows, { ...draft, title: draft.title.trim() }]));
+    setDraft({ ...makeActivity(month), date: draft.date, category: draft.category });
+    setMessage("已加入列表，记得点击“保存本月”");
+  }
+
+  function updateActivity(id: string, patch: Partial<Activity>) {
+    setActivities((rows) =>
+      rows.map((row) => (row.id === id ? { ...row, ...patch } : row)),
+    );
+  }
+
+  function duplicateActivity(activity: Activity) {
+    setActivities((rows) =>
+      sortActivities([...rows, { ...activity, id: newId() }]),
+    );
+    setMessage("已复制活动");
+  }
+
+  async function saveMonth() {
+    setSaving(true);
+    setMessage("正在保存…");
+    try {
+      const response = await fetch("/api/schedule", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ month, activities, config }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "保存失败");
+      setMessage(`已保存 ${activities.length} 项活动`);
+    } catch {
+      setMessage("保存失败，请检查网络后重试");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function startThemeBuilder() {
+    setThemeDraft({
+      id: "",
+      name: `${selectedTheme.name}副本`,
+      note: "自定义模板",
+      palette: { ...selectedTheme.palette },
+      custom: true,
+    });
+    setShowThemeBuilder(true);
+  }
+
+  function updateThemeColor(key: keyof ThemePalette, value: string) {
+    setThemeDraft((current) => ({
+      ...current,
+      palette: { ...current.palette, [key]: value },
+    }));
+  }
+
+  async function createTemplate() {
+    if (!themeDraft.name.trim()) {
+      setMessage("请填写模板名称");
+      return;
+    }
+    setMessage("正在新增模板…");
+    try {
+      const response = await fetch("/api/templates", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: themeDraft.name,
+          note: themeDraft.note,
+          palette: themeDraft.palette,
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "新增失败");
+      setCustomThemes((current) => [...current, payload.template]);
+      setConfig((current) => ({ ...current, theme: payload.template.id }));
+      setShowThemeBuilder(false);
+      setMessage("新模板已保存，可用于所有月份");
+    } catch {
+      setMessage("新增模板失败，请稍后重试");
+    }
+  }
+
+  async function downloadImage() {
+    if (!posterRef.current) return;
+    setMessage("正在生成高清图片…");
+    try {
+      const { toJpeg } = await import("html-to-image");
+      const size =
+        format === "a3"
+          ? { width: 1414, height: 1000, pixelRatio: 3 }
+          : { width: 1600, height: 900, pixelRatio: 2 };
+      const dataUrl = await toJpeg(posterRef.current, {
+        quality: 0.96,
+        width: size.width,
+        height: size.height,
+        pixelRatio: size.pixelRatio,
+        backgroundColor: "#ffffff",
+        style: {
+          width: `${size.width}px`,
+          height: `${size.height}px`,
+          maxWidth: "none",
+        },
+      });
+      const link = document.createElement("a");
+      link.download = `${monthParts(month).monthNumber}月活动安排表-${format === "a3" ? "A3打印" : "电子屏"}.jpg`;
+      link.href = dataUrl;
+      link.click();
+      setMessage("高清 JPG 已下载");
+    } catch {
+      setMessage("图片生成失败，请使用“打印 / PDF”导出");
+    }
+  }
+
+  function printPoster() {
+    window.print();
+  }
+
+  return (
+    <main className="app-shell">
+      <header className="topbar">
+        <div>
+          <p className="eyebrow">乐唐党群服务站</p>
+          <h1>活动海报工作台</h1>
+          <p className="topbar-copy">录入一次，自由切换样式并生成打印海报</p>
+        </div>
+        <div className="save-block">
+          <span className="sync-message">{loading ? "正在同步…" : message}</span>
+          <button className="primary-button" onClick={saveMonth} disabled={saving || loading}>
+            {saving ? "保存中…" : "保存本月"}
+          </button>
+        </div>
+      </header>
+
+      <section className="workspace">
+        <aside className="editor-panel">
+          <div className="panel-section month-section">
+            <label>
+              <span>编辑月份</span>
+              <input
+                type="month"
+                value={month}
+                onChange={(event) => setMonth(event.target.value)}
+              />
+            </label>
+            <span className="count-pill">{activities.length} 项活动</span>
+          </div>
+
+          <div className="panel-section">
+            <div className="section-heading">
+              <div>
+                <h2>海报样式</h2>
+                <p>数据不变，随时切换视觉主题</p>
+              </div>
+              <button className="text-button" onClick={startThemeBuilder}>
+                ＋ 新增模板
+              </button>
+            </div>
+            <div className="theme-grid">
+              {themes.map((theme) => (
+                <button
+                  key={theme.id}
+                  className={`theme-card theme-card-${theme.id} ${
+                    config.theme === theme.id ? "is-selected" : ""
+                  }`}
+                  onClick={() => setConfig((current) => ({ ...current, theme: theme.id }))}
+                >
+                  <span
+                    className="theme-swatch"
+                    style={{
+                      background: `linear-gradient(135deg, ${theme.palette.posterBg} 0 48%, ${theme.palette.cellBg} 49% 78%, ${theme.palette.headerAccent} 79%)`,
+                    }}
+                  />
+                  <strong>{theme.name}</strong>
+                  <small>{theme.note}</small>
+                </button>
+              ))}
+            </div>
+            {showThemeBuilder && (
+              <div className="theme-builder">
+                <div className="builder-title">
+                  <strong>新增海报模板</strong>
+                  <button onClick={() => setShowThemeBuilder(false)}>关闭</button>
+                </div>
+                <label>
+                  <span>模板名称</span>
+                  <input
+                    value={themeDraft.name}
+                    onChange={(event) =>
+                      setThemeDraft((current) => ({
+                        ...current,
+                        name: event.target.value,
+                      }))
+                    }
+                  />
+                </label>
+                <div className="color-grid">
+                  {[
+                    ["posterBg", "海报主色"],
+                    ["cellBg", "日期卡片"],
+                    ["headerAccent", "标题强调"],
+                    ["titleColor", "日期颜色"],
+                    ["bodyInk", "正文颜色"],
+                    ["mutedInk", "辅助文字"],
+                  ].map(([key, label]) => (
+                    <label key={key}>
+                      <span>{label}</span>
+                      <input
+                        type="color"
+                        value={themeDraft.palette[key as keyof ThemePalette]}
+                        onChange={(event) =>
+                          updateThemeColor(key as keyof ThemePalette, event.target.value)
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+                <button className="add-button" onClick={createTemplate}>
+                  保存为新模板
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="panel-section">
+            <div className="section-heading">
+              <div>
+                <h2>新增活动</h2>
+                <p>每项活动填写一行</p>
+              </div>
+            </div>
+            <div className="form-grid">
+              <label className="wide-field">
+                <span>日期</span>
+                <input
+                  type="date"
+                  min={`${month}-01`}
+                  max={`${month}-31`}
+                  value={draft.date}
+                  onChange={(event) => updateDraft("date", event.target.value)}
+                />
+              </label>
+              <label>
+                <span>开始时间</span>
+                <input
+                  type="time"
+                  value={draft.startTime}
+                  onChange={(event) => updateDraft("startTime", event.target.value)}
+                />
+              </label>
+              <label>
+                <span>结束时间</span>
+                <input
+                  type="time"
+                  value={draft.endTime}
+                  onChange={(event) => updateDraft("endTime", event.target.value)}
+                />
+              </label>
+              <label className="wide-field">
+                <span>活动名称</span>
+                <input
+                  value={draft.title}
+                  placeholder="例如：红色影院《乱世三义》"
+                  onChange={(event) => updateDraft("title", event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") addActivity();
+                  }}
+                />
+              </label>
+              <label className="wide-field">
+                <span>活动地点</span>
+                <input
+                  value={draft.location}
+                  placeholder="例如：社区学校"
+                  onChange={(event) => updateDraft("location", event.target.value)}
+                />
+              </label>
+              <label className="wide-field">
+                <span>活动类别</span>
+                <select
+                  value={draft.category}
+                  onChange={(event) => updateDraft("category", event.target.value as Category)}
+                >
+                  {categories.map((category) => (
+                    <option key={category.id}>{category.id}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <button className="add-button" onClick={addActivity}>
+              ＋ 加入活动列表
+            </button>
+          </div>
+
+          <div className="panel-section activity-section">
+            <div className="section-heading">
+              <div>
+                <h2>本月活动</h2>
+                <p>可直接修改、复制或删除</p>
+              </div>
+            </div>
+            <div className="activity-list">
+              {!activities.length && (
+                <div className="empty-state">
+                  <span>日</span>
+                  <p>还没有活动，从上方添加第一项吧。</p>
+                </div>
+              )}
+              {sortActivities(activities).map((activity) => (
+                <article className="activity-row" key={activity.id}>
+                  <div className="row-date">
+                    <strong>{Number(activity.date.slice(-2))}</strong>
+                    <span>{dayLabel(month, Number(activity.date.slice(-2)))}</span>
+                  </div>
+                  <div className="row-fields">
+                    <input
+                      className="row-title"
+                      aria-label="活动名称"
+                      value={activity.title}
+                      onChange={(event) =>
+                        updateActivity(activity.id, { title: event.target.value })
+                      }
+                    />
+                    <div className="row-meta">
+                      <input
+                        type="time"
+                        aria-label="开始时间"
+                        value={activity.startTime}
+                        onChange={(event) =>
+                          updateActivity(activity.id, { startTime: event.target.value })
+                        }
+                      />
+                      <span>—</span>
+                      <input
+                        type="time"
+                        aria-label="结束时间"
+                        value={activity.endTime}
+                        onChange={(event) =>
+                          updateActivity(activity.id, { endTime: event.target.value })
+                        }
+                      />
+                      <select
+                        aria-label="活动类别"
+                        value={activity.category}
+                        onChange={(event) =>
+                          updateActivity(activity.id, {
+                            category: event.target.value as Category,
+                          })
+                        }
+                      >
+                        {categories.map((category) => (
+                          <option key={category.id}>{category.id}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <input
+                      className="row-location"
+                      aria-label="活动地点"
+                      value={activity.location}
+                      onChange={(event) =>
+                        updateActivity(activity.id, { location: event.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="row-actions">
+                    <button onClick={() => duplicateActivity(activity)} aria-label="复制活动">
+                      复制
+                    </button>
+                    <button
+                      className="danger-link"
+                      onClick={() =>
+                        setActivities((rows) => rows.filter((row) => row.id !== activity.id))
+                      }
+                      aria-label="删除活动"
+                    >
+                      删除
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        <section className="preview-panel">
+          <div className="preview-toolbar">
+            <div>
+              <strong>实时预览</strong>
+              <span>修改内容后立即更新</span>
+            </div>
+            <div className="toolbar-actions">
+              <div className="segmented-control" aria-label="输出尺寸">
+                <button
+                  className={format === "screen" ? "active" : ""}
+                  onClick={() => setFormat("screen")}
+                >
+                  电子屏 16:9
+                </button>
+                <button
+                  className={format === "a3" ? "active" : ""}
+                  onClick={() => setFormat("a3")}
+                >
+                  A3 打印
+                </button>
+              </div>
+              <button className="secondary-button" onClick={downloadImage}>
+                下载 JPG
+              </button>
+              <button className="dark-button" onClick={printPoster}>
+                打印 / PDF
+              </button>
+            </div>
+          </div>
+
+          <div className="preview-stage">
+            <div
+              ref={posterRef}
+              className={`poster poster-${selectedTheme.id} poster-${format}`}
+              data-print-format={format}
+              style={
+                {
+                  "--poster-bg": selectedTheme.palette.posterBg,
+                  "--cell-bg": selectedTheme.palette.cellBg,
+                  "--cell-border": selectedTheme.palette.cellBorder,
+                  "--title-color": selectedTheme.palette.titleColor,
+                  "--header-color": selectedTheme.palette.headerColor,
+                  "--header-accent": selectedTheme.palette.headerAccent,
+                  "--body-ink": selectedTheme.palette.bodyInk,
+                  "--muted-ink": selectedTheme.palette.mutedInk,
+                } as React.CSSProperties
+              }
+            >
+              <header className="poster-header">
+                <div className="poster-brand">
+                  <strong>{config.stationName}</strong>
+                  <span>{config.subtitle}</span>
+                </div>
+                <h2>
+                  <b>{monthParts(month).monthNumber}</b>月活动安排表
+                </h2>
+                <div className="poster-legend">
+                  {categories.map((category) => (
+                    <span key={category.id}>
+                      <i style={{ background: category.color }} />
+                      {category.id}
+                    </span>
+                  ))}
+                </div>
+              </header>
+
+              <div
+                className="calendar-grid"
+                style={{ "--weeks": calendar.weeks } as React.CSSProperties}
+              >
+                {calendar.days.map((day, index) => {
+                  if (!day) return <div className="calendar-cell blank-cell" key={`blank-${index}`} />;
+                  const dayActivities = grouped.get(dateKey(month, day)) ?? [];
+                  const density =
+                    dayActivities.length >= 4
+                      ? "density-high"
+                      : dayActivities.length === 3
+                        ? "density-medium"
+                        : "";
+                  return (
+                    <article className={`calendar-cell ${density}`} key={day}>
+                      <h3>
+                        <strong>{String(day).padStart(2, "0")}</strong>
+                        <span>/{dayLabel(month, day)}</span>
+                      </h3>
+                      <div className="day-activities">
+                        {dayActivities.map((activity) => (
+                          <div className="poster-activity" key={activity.id}>
+                            <p>
+                              <i />
+                              <strong>
+                                {activity.startTime}
+                                {activity.endTime ? `–${activity.endTime}` : ""}
+                              </strong>
+                              {activity.location && <span>/ {activity.location}</span>}
+                            </p>
+                            <b
+                              className={`category-tag tag-${activity.category}`}
+                            >
+                              {activity.title}
+                            </b>
+                          </div>
+                        ))}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+          <p className="preview-note">
+            A3打印建议选择“打印 / PDF”，在打印窗口中选择横向、无边距和背景图形。
+          </p>
+        </section>
+      </section>
+    </main>
+  );
+}
