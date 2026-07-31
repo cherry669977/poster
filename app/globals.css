@@ -674,13 +674,13 @@ select:focus {
 }
 
 .calendar-cell h3 {
-  display: flex;
+  color: var(--title-color);
   align-items: baseline;
   gap: 2px;
   margin: 0 0 clamp(2px, 0.4cqw, 6px);
-  color: var(--title-color);
-  font-size: clamp(8px, 1.45cqw, 24px);
+  font-size: clamp(8px, 1.4cqw, 24px);
   line-height: 1;
+  display: flex;
 }
 
 .calendar-cell h3 strong {
@@ -848,10 +848,6 @@ select:focus {
 
 .poster-a3 .poster-header {
   height: 12.5%;
-}
-
-.poster-a3 .calendar-cell h3 {
-  font-size: clamp(9px, 1.35cqw, 22px);
 }
 
 .preview-note {
