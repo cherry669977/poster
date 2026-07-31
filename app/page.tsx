@@ -46,6 +46,8 @@ const categories: Array<{ id: Category; color: string }> = [
   { id: "服务类", color: "#5d8fc8" },
 ];
 
+const activityTypes = ["社区学校", "便民市集", "健康咨询室", "法律咨询室"];
+
 const builtInThemes: PosterTheme[] = [
   {
     id: "classic",
@@ -537,12 +539,15 @@ export default function Home() {
                 />
               </label>
               <label className="wide-field">
-                <span>活动地点</span>
-                <input
+                <span>活动类型</span>
+                <select
                   value={draft.location}
-                  placeholder="例如：社区学校"
                   onChange={(event) => updateDraft("location", event.target.value)}
-                />
+                >
+                  {activityTypes.map((activityType) => (
+                    <option key={activityType}>{activityType}</option>
+                  ))}
+                </select>
               </label>
               <label className="wide-field">
                 <span>活动类别</span>
@@ -622,14 +627,18 @@ export default function Home() {
                         ))}
                       </select>
                     </div>
-                    <input
+                    <select
                       className="row-location"
-                      aria-label="活动地点"
+                      aria-label="活动类型"
                       value={activity.location}
                       onChange={(event) =>
                         updateActivity(activity.id, { location: event.target.value })
                       }
-                    />
+                    >
+                      {activityTypes.map((activityType) => (
+                        <option key={activityType}>{activityType}</option>
+                      ))}
+                    </select>
                   </div>
                   <div className="row-actions">
                     <button onClick={() => duplicateActivity(activity)} aria-label="复制活动">
