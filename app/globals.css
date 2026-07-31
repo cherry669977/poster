@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Alibaba PuHuiTi ExtraBold";
+  src: url("/alibaba-puhuiti-extrabold.ttf") format("truetype");
+  font-display: block;
+  font-style: normal;
+  font-weight: 800;
+}
+
 :root {
   --ink: #17204c;
   --muted: #68708a;
@@ -678,7 +686,10 @@ select:focus {
   align-items: baseline;
   gap: 2px;
   margin: 0 0 clamp(2px, 0.4cqw, 6px);
+  font-family:
+    "Alibaba PuHuiTi ExtraBold", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: clamp(8px, 1.4cqw, 24px);
+  font-weight: 800;
   line-height: 1;
   display: flex;
 }
@@ -785,11 +796,20 @@ select:focus {
 }
 
 .activity-count-3 .day-activities {
-  gap: clamp(1px, 0.16cqw, 3px);
+  gap: clamp(1px, 0.12cqw, 2px);
+}
+
+.activity-count-3 .poster-activity {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
 }
 
 .activity-count-3 .poster-activity p {
-  margin-bottom: 1px;
+  width: 100%;
+  margin-bottom: clamp(1px, 0.1cqw, 2px);
   font-size: clamp(5px, 0.57cqw, 9px);
   line-height: 1;
 }
