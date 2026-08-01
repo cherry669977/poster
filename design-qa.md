@@ -2,40 +2,43 @@
 
 ## Evidence
 
-- Source visual truth: `C:\Users\ADMINI~1\AppData\Local\Temp\codex-clipboard-121a70f7-609f-4b70-816e-494101f546bf.png` (886 × 186 px), showing the former instructional Excel import panel that the user asked to simplify.
+- Source visual truth:
+  - `C:\Users\ADMINI~1\AppData\Local\Temp\codex-clipboard-4254daa5-d91e-4bf1-8929-a98263700c8e.png` (246 × 76 px): saved/activity-count status to remove.
+  - `C:\Users\ADMINI~1\AppData\Local\Temp\codex-clipboard-3a10af6e-55a0-4862-b73d-d1e034819713.png` (560 × 54 px): explanatory subtitle to remove.
+  - `C:\Users\ADMINI~1\AppData\Local\Temp\codex-clipboard-9629c604-7bb7-42a5-ab28-be8cde658e7d.png` (298 × 58 px): yellow station eyebrow to remove.
 - Browser-rendered implementation:
-  - `qa/import-button-full.png` (1265 × 712 px browser capture at a 1280 × 720 CSS viewport)
-  - `qa/import-button-focused.png` (432 × 64 px focused crop)
-- Combined comparison input: `qa/comparison-import-button.png` (886 × 328 px). The focused implementation crop is displayed at 2× solely to normalize readability against the higher-density source crop.
-- State: default editor, “新增活动” section visible, import idle and enabled.
+  - `qa/topbar-compact-full.png` (1265 × 712 px capture at a 1280 × 720 CSS viewport).
+  - `qa/topbar-compact-focused.png` (1265 × 57 px focused header crop).
+- Combined comparison input: `qa/comparison-topbar-compact.png` (1265 × 145 px).
+- State: default desktop editor after initial data loading.
 
 ## Full-view comparison evidence
 
-The complete browser capture confirms that removing the large dashed import panel does not disturb the editor hierarchy or the form below it. The “新增活动” heading now uses the same right-aligned action pattern as the existing “新增模板” heading.
+The full browser capture confirms the workspace now begins directly beneath a compact header, returning 38 CSS pixels of vertical space to the editor and preview without changing their horizontal proportions.
 
 ## Focused comparison evidence
 
-The combined comparison shows the requested change from a bordered instructional panel to a single blue upload-icon-and-text action. The implementation removes the title, explanatory copy, dashed border, background fill, and large secondary button.
+The combined image places all three removed source snippets above the revised header. None of those text elements remain. The implementation retains only the product title on the left and the existing primary save action on the right.
 
 ## Findings
 
 - No actionable P0, P1, or P2 findings remain.
-- Fonts and typography: both “导入 Excel” and “＋ 新增模板” use 11 px, weight 800 text.
-- Spacing and layout rhythm: both actions use 5 px vertical padding, transparent backgrounds, no borders, and right alignment within the section heading.
-- Colors and visual tokens: both actions use the existing `#315bff` text color.
-- Image quality and asset fidelity: the upload symbol comes from the Phosphor icon library and renders as a sharp vector icon; no handcrafted or substitute drawing was introduced.
-- Copy and content: only “导入 Excel” remains; all former instructional text is removed as requested.
+- Fonts and typography: the remaining title uses a compact 22 px display size; the removed eyebrow, subtitle, and status text no longer contribute competing hierarchy.
+- Spacing and layout rhythm: measured header height is exactly 58 CSS px versus the former 96 CSS px, a 40% reduction. Padding is 9 px vertically and 30 px horizontally.
+- Colors and visual tokens: the existing navy header gradient and yellow primary action are preserved.
+- Image quality and asset fidelity: no new imagery or substitute assets were introduced.
+- Copy and content: only “活动海报工作台” and “保存本月” remain in the header, matching the requested scope.
 
 ## Comparison history
 
-1. Source state: large dashed panel with heading, explanation, and bordered “导入 Excel 模板” button.
-2. Revised state: compact upload icon plus “导入 Excel” action placed beside the “新增活动” heading.
-3. Browser inspection confirms the old `.excel-import` panel is absent and the new action matches the existing template action's color, typography, padding, border, and background.
+1. Initial implementation used a 58 px minimum height, but the original save-button padding forced the measured header to 64 px (33% reduction).
+2. The header-specific save-button padding was tightened from 11 px to 8 px vertically.
+3. Post-fix browser evidence measures the header at 58 px, confirming the requested 40% reduction.
 
 ## Primary interactions tested
 
-- Import action is enabled after initial loading and remains connected to the hidden `.xlsx` file input.
-- Loading state retains the same compact icon-button footprint and changes the label to “正在导入…”.
+- Initial loading completes with the save action present and available.
+- The save action retains its loading/disabled behavior; only the separate status text display was removed.
 - Browser console errors checked: none.
 
 ## Follow-up polish

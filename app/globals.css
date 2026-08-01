@@ -48,48 +48,29 @@ button {
 }
 
 .topbar {
-  min-height: 96px;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: 20px 30px;
+  padding: 9px 30px;
   color: #fff;
   background:
     radial-gradient(circle at 84% 12%, rgba(255, 207, 57, 0.2), transparent 22%),
     linear-gradient(115deg, #111c58, #1c2c78);
-  box-shadow: 0 12px 30px rgba(15, 28, 88, 0.16);
-}
-
-.eyebrow {
-  margin: 0 0 3px;
-  color: #ffd84b;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
+  box-shadow: 0 8px 24px rgba(15, 28, 88, 0.14);
 }
 
 .topbar h1 {
   margin: 0;
-  font-size: 26px;
+  font-size: 22px;
   letter-spacing: 0.04em;
-}
-
-.topbar-copy {
-  margin: 4px 0 0;
-  color: rgba(255, 255, 255, 0.68);
-  font-size: 13px;
 }
 
 .save-block {
   display: flex;
   align-items: center;
   gap: 14px;
-}
-
-.sync-message {
-  color: rgba(255, 255, 255, 0.76);
-  font-size: 13px;
 }
 
 .primary-button,
@@ -113,6 +94,10 @@ button {
   background: #ffd84b;
 }
 
+.topbar .primary-button {
+  padding: 8px 20px;
+}
+
 .primary-button:disabled {
   cursor: wait;
   opacity: 0.65;
@@ -121,7 +106,7 @@ button {
 .workspace {
   display: grid;
   grid-template-columns: minmax(390px, 460px) minmax(0, 1fr);
-  min-height: calc(100vh - 96px);
+  min-height: calc(100vh - 58px);
 }
 
 .editor-panel {
@@ -983,18 +968,17 @@ select:focus {
 }
 
 @media (max-width: 820px) {
-  .topbar,
   .workspace {
     display: block;
   }
 
   .topbar {
-    padding: 18px;
+    gap: 12px;
+    padding: 9px 16px;
   }
 
   .save-block {
-    margin-top: 16px;
-    justify-content: space-between;
+    margin-top: 0;
   }
 
   .editor-panel {

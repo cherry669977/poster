@@ -174,7 +174,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
-  const [message, setMessage] = useState("正在读取本月活动…");
+  const [, setMessage] = useState("正在读取本月活动…");
   const posterRef = useRef<HTMLDivElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
   const themes = useMemo(() => [...builtInThemes, ...customThemes], [customThemes]);
@@ -528,13 +528,8 @@ export default function Home() {
   return (
     <main className="app-shell">
       <header className="topbar">
-        <div>
-          <p className="eyebrow">乐唐党群服务站</p>
-          <h1>活动海报工作台</h1>
-          <p className="topbar-copy">录入一次，自由切换样式并生成打印海报</p>
-        </div>
+        <h1>活动海报工作台</h1>
         <div className="save-block">
-          <span className="sync-message">{loading ? "正在同步…" : message}</span>
           <button className="primary-button" onClick={saveMonth} disabled={saving || loading}>
             {saving ? "保存中…" : "保存本月"}
           </button>
