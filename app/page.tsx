@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { UploadSimpleIcon } from "@phosphor-icons/react/UploadSimple";
 import { buildPosterRowsForDays } from "./calendar-layout";
 import { daysInCalendarMonth, parseActivityWorkbook } from "./excel-import";
 
@@ -653,12 +654,6 @@ export default function Home() {
                 <h2>新增活动</h2>
                 <p>每项活动填写一行</p>
               </div>
-            </div>
-            <div className="excel-import">
-              <div>
-                <strong>批量导入 Excel</strong>
-                <p>模板月份和完整天数须与当前编辑月份一致，支持 28、29、30、31 天。</p>
-              </div>
               <input
                 ref={importInputRef}
                 type="file"
@@ -667,12 +662,13 @@ export default function Home() {
                 hidden
               />
               <button
-                className="secondary-button"
+                className="text-button import-button"
                 type="button"
                 onClick={() => importInputRef.current?.click()}
                 disabled={importing || loading}
               >
-                {importing ? "正在导入…" : "导入 Excel 模板"}
+                <UploadSimpleIcon aria-hidden="true" size={14} weight="bold" />
+                {importing ? "正在导入…" : "导入 Excel"}
               </button>
             </div>
             <div className="form-grid">
