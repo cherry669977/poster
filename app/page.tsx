@@ -928,9 +928,7 @@ export default function Home() {
                                   <i />
                                   <strong>
                                     {activity.startTime}
-                                    {activityCount < 3 && activity.endTime
-                                      ? `–${activity.endTime}`
-                                      : ""}
+                                    {activity.endTime ? `–${activity.endTime}` : ""}
                                   </strong>
                                   {activity.location && <span>/ {activity.location}</span>}
                                 </p>
