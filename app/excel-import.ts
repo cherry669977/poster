@@ -25,6 +25,13 @@ type MonthDay = {
   day: number;
 };
 
+export function daysInCalendarMonth(year: number, month: number) {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
+    throw new Error("月份无效");
+  }
+  return new Date(year, month, 0).getDate();
+}
+
 const RELATIONSHIP_NS =
   "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
@@ -242,7 +249,7 @@ export function parseActivityWorkbook(buffer: ArrayBuffer, selectedYear: number)
     throw new Error("一个 Excel 文件中只能导入同一个月份");
   }
 
-  const daysInMonth = new Date(selectedYear, importedMonth, 0).getDate();
+  const daysInMonth = daysInCalendarMonth(selectedYear, importedMonth);
   const headerRows = [...new Set(headers.map((header) => header.cell.row))];
   const month = `${selectedYear}-${String(importedMonth).padStart(2, "0")}`;
   const activities: ImportedActivity[] = [];

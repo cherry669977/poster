@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { parseActivityWorkbook } from "./excel-import";
+import { daysInCalendarMonth, parseActivityWorkbook } from "./excel-import";
 
 type Category = "政治类" | "治理类" | "服务类";
 type OutputFormat = "screen" | "a3";
@@ -139,7 +139,7 @@ function monthParts(month: string) {
 
 function buildPosterRows(month: string) {
   const { year, monthNumber } = monthParts(month);
-  const daysInMonth = new Date(year, monthNumber, 0).getDate();
+  const daysInMonth = daysInCalendarMonth(year, monthNumber);
   const days = Array.from({ length: daysInMonth }, (_, index) => index + 1);
   return [
     days.slice(0, 6),
@@ -194,6 +194,10 @@ export default function Home() {
     themes.find((theme) => theme.id === config.theme) ?? builtInThemes[0];
 
   const posterRows = useMemo(() => buildPosterRows(month), [month]);
+  const daysInCurrentMonth = useMemo(() => {
+    const { year, monthNumber } = monthParts(month);
+    return daysInCalendarMonth(year, monthNumber);
+  }, [month]);
   const grouped = useMemo(() => {
     const map = new Map<string, Activity[]>();
     sortActivities(activities).forEach((activity) => {
@@ -670,7 +674,7 @@ export default function Home() {
             <div className="excel-import">
               <div>
                 <strong>批量导入 Excel</strong>
-                <p>支持 28、30、31 天活动模板，导入后替换当前未保存列表。</p>
+                <p>自动适配 28、29、30、31 天月份，导入后替换当前未保存列表。</p>
               </div>
               <input
                 ref={importInputRef}
@@ -694,7 +698,7 @@ export default function Home() {
                 <input
                   type="date"
                   min={`${month}-01`}
-                  max={`${month}-31`}
+                  max={`${month}-${String(daysInCurrentMonth).padStart(2, "0")}`}
                   value={draft.date}
                   onChange={(event) => updateDraft("date", event.target.value)}
                 />
