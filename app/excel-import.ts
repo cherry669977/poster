@@ -20,7 +20,7 @@ type ParsedCell = {
   type: string;
 };
 
-type MonthDay = {
+export type MonthDay = {
   month: number;
   day: number;
 };
@@ -30,6 +30,47 @@ export function daysInCalendarMonth(year: number, month: number) {
     throw new Error("月份无效");
   }
   return new Date(year, month, 0).getDate();
+}
+
+export function validateTemplateCalendar(
+  templateDates: MonthDay[],
+  selectedMonth: string,
+) {
+  const selectedMatch = selectedMonth.match(/^(\d{4})-(0[1-9]|1[0-2])$/);
+  if (!selectedMatch) throw new Error("当前编辑月份无效");
+  if (!templateDates.length) {
+    throw new Error("未识别到“X月X日”的日期标题，请使用活动导入模板");
+  }
+
+  const year = Number(selectedMatch[1]);
+  const monthNumber = Number(selectedMatch[2]);
+  const importedMonth = templateDates[0].month;
+  if (templateDates.some((date) => date.month !== importedMonth)) {
+    throw new Error("一个 Excel 文件中只能导入同一个月份");
+  }
+  if (importedMonth !== monthNumber) {
+    throw new Error(
+      `当前编辑的是 ${monthNumber} 月，上传模板是 ${importedMonth} 月，请选择对应月份的模板`,
+    );
+  }
+
+  const daysInMonth = daysInCalendarMonth(year, monthNumber);
+  const importedDays = new Set(templateDates.map((date) => date.day));
+  const missingDays = Array.from({ length: daysInMonth }, (_, index) => index + 1).filter(
+    (day) => !importedDays.has(day),
+  );
+  const invalidDays = [...importedDays].filter((day) => day < 1 || day > daysInMonth);
+  if (
+    importedDays.size !== templateDates.length ||
+    missingDays.length > 0 ||
+    invalidDays.length > 0
+  ) {
+    throw new Error(
+      `${monthNumber} 月共有 ${daysInMonth} 天，模板必须完整包含 1 日至 ${daysInMonth} 日`,
+    );
+  }
+
+  return { month: selectedMonth, monthNumber, daysInMonth };
 }
 
 const RELATIONSHIP_NS =
@@ -225,7 +266,7 @@ function categoryFromColor(color: string, title: string): ImportedCategory {
   return "服务类";
 }
 
-export function parseActivityWorkbook(buffer: ArrayBuffer, selectedYear: number) {
+export function parseActivityWorkbook(buffer: ArrayBuffer, selectedMonth: string) {
   const files = unzipSync(new Uint8Array(buffer));
   const worksheetPath = firstWorksheetPath(files);
   const cells = parseCells(files, worksheetPath);
@@ -240,18 +281,11 @@ export function parseActivityWorkbook(buffer: ArrayBuffer, selectedYear: number)
     .filter((item): item is { cell: ParsedCell; date: MonthDay } => Boolean(item.date))
     .sort((left, right) => left.cell.row - right.cell.row || left.cell.column - right.cell.column);
 
-  if (!headers.length) {
-    throw new Error("未识别到“X月X日”的日期标题，请使用活动导入模板");
-  }
-
-  const importedMonth = headers[0].date.month;
-  if (headers.some((header) => header.date.month !== importedMonth)) {
-    throw new Error("一个 Excel 文件中只能导入同一个月份");
-  }
-
-  const daysInMonth = daysInCalendarMonth(selectedYear, importedMonth);
+  const { month, monthNumber: importedMonth, daysInMonth } = validateTemplateCalendar(
+    headers.map((header) => header.date),
+    selectedMonth,
+  );
   const headerRows = [...new Set(headers.map((header) => header.cell.row))];
-  const month = `${selectedYear}-${String(importedMonth).padStart(2, "0")}`;
   const activities: ImportedActivity[] = [];
 
   for (const header of headers) {

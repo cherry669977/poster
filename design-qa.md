@@ -3,59 +3,54 @@
 ## Evidence
 
 - Source visual truth:
-  - `C:\Users\32236\AppData\Local\Temp\codex-clipboard-6236a773-f425-432c-82e7-2027e2452d46.png` (three activities, 634 × 374 px)
-  - `C:\Users\32236\AppData\Local\Temp\codex-clipboard-f19f7437-9e4d-4e7d-bd6d-a948750b55c1.png` (four activities, 499 × 296 px)
+  - `C:\Users\ADMINI~1\AppData\Local\Temp\codex-clipboard-daa8dd3d-67f1-4a40-b6f2-543d4fa8706a.png` (28-day grid, 1164 × 578 px)
+  - `C:\Users\ADMINI~1\AppData\Local\Temp\codex-clipboard-09d2f781-e866-48f3-9273-395c456bda23.png` (30-day grid, 1154 × 584 px)
+  - `C:\Users\ADMINI~1\AppData\Local\Temp\codex-clipboard-cc3a8f4a-1a39-41ea-8a97-36b0e0c3bb60.png` (31-day grid, 1162 × 584 px)
 - Browser-rendered implementation:
-  - `D:\USERs\Desktop\活动安排表\.codex-tmp\qa-final-full.png` (full application, 1265 × 712 px)
-  - `D:\USERs\Desktop\活动安排表\.codex-tmp\qa-export-size-full.png` (poster rendered at 1600 × 900 CSS px)
-  - `D:\USERs\Desktop\活动安排表\.codex-tmp\qa-three-comparison.png`
-  - `D:\USERs\Desktop\活动安排表\.codex-tmp\qa-four-comparison.png`
-- Browser viewport: 1280 × 720 CSS px.
-- Focused card CSS size: 255.16 × 150.90 px.
-- Focused card screenshot: 252 × 149 px because the in-app capture was 1265 × 712 for a 1280 × 720 viewport.
-- Density normalization:
-  - Three-activity implementation crop was scaled to 634 px wide and compared on a 634 × 374 canvas.
-  - Four-activity implementation crop was scaled to 499 px wide and compared on a 499 × 296 canvas.
-- State:
-  - Classic blue poster theme.
-  - Three activities in one day and four activities in another day.
-  - Excel import state verified with `8月.xlsx`: 2026-08, 31 days, 68 activities.
+  - `qa/implementation-28.png` (2026-02)
+  - `qa/implementation-30.png` (2026-06)
+  - `qa/implementation-31.png` (2026-07)
+- Side-by-side comparisons:
+  - `qa/comparison-28.png`
+  - `qa/comparison-30.png`
+  - `qa/comparison-31.png`
+- Browser viewport: 1800 × 1000 CSS px.
+- State: empty classic-blue poster in 16:9 electronic-screen mode so the calendar topology is unobstructed.
 
 ## Full-view comparison evidence
 
-The source visuals are focused card crops rather than a full application screen. The full browser capture was therefore used to verify that the new Excel import panel fits the existing editor hierarchy and that the populated poster remains readable without changing the surrounding product layout. No full-screen source target was available for a broader fidelity comparison.
+Each supplied grid reference was placed beside the corresponding browser-rendered calendar and normalized to the reference dimensions. The comparisons cover the complete grid rather than a focused subsection because the requested fidelity surface is the row/column topology itself.
 
-## Focused comparison evidence
-
-- Three activities: the post-fix card matches the reference hierarchy with a prominent date, bold time, regular-weight activity type, and a larger colored activity-name tag. All three items fit without overflow.
-- Four activities: the post-fix card preserves the reference two-column arrangement. Time and activity type occupy two compact lines; the activity-name tag follows immediately without the former empty line. All four items fit without overflow.
+- 28 days: rows contain 6, 6, 6, 6, and 4 cards; the final two sixth-width slots remain navy.
+- 30 days: five complete six-column rows.
+- 31 days: the first four rows use six columns and the final row uses seven columns.
 
 ## Findings
 
 - No actionable P0, P1, or P2 findings remain.
-- Fonts and typography: date hierarchy is preserved; three-activity export uses 16 px body text, 18.4 px time text, and 14.08 px tags; four-activity export uses 12.48 px body text, 13.73 px time text, and 11 px tags.
-- Spacing and layout rhythm: the three-item layout uses a compact vertical stack; the four-item layout uses two equal columns and two equal rows. Browser measurements show `scrollHeight === clientHeight` for both card modes.
-- Colors and visual tokens: existing orange date, navy copy, and red/green/blue category colors are preserved.
-- Image quality and asset fidelity: no new raster or substitute visual assets were introduced; comparison captures use the real rendered poster.
-- Copy and content: QA fixture content differs from the reference examples intentionally, while the information structure is the same.
+- Fonts and typography: orange day numbers and weekday labels retain the existing hierarchy and align consistently with the references.
+- Spacing and layout rhythm: row heights, cell borders, and the partial/full final-row behavior match the three supplied layouts.
+- Colors and visual tokens: the existing navy grid and orange date tokens are preserved.
+- Image quality and asset fidelity: no substitute assets were introduced; all comparison images use the actual browser-rendered poster.
+- Copy and content: weekday labels are generated from the selected calendar month, while the card count is generated from that month's real day count.
 
 ## Comparison history
 
-1. Earlier three-activity state: activity text was visibly too small. The hidden line-box spacing was removed, export-scale typography was increased, and group spacing was rebalanced.
-2. Earlier four-activity state: the activity type and colored activity-name tag were separated by excess vertical space, and both were too small. Each item was changed to a compact flex column, text sizes were increased, and the two-column grid gaps were tightened.
-3. Post-fix evidence: the focused comparison images show the revised hierarchy and spacing; browser measurements confirm no card overflow at the 1600 × 900 export size.
+1. Initial QA states confirmed the requested 28-, 30-, and 31-day topology against all three references.
+2. A temporary month-preview hook was used only to capture equivalent visual states, then removed before the final build.
+3. A fresh browser session loaded the final build at `2026-08`, rendered 31 cards as 6/6/6/6/7, and reported no console errors.
 
-## Primary interactions tested
+## Data and interaction verification
 
-- Selected the Excel import control and uploaded the provided `.xlsx` file through the browser file chooser.
-- Verified automatic month change to 2026-08.
-- Verified 68 imported activities and a final calendar day of 31.
-- Verified three-item and four-item card rendering after import.
-- Triggered JPG generation and received the success state.
-- Checked browser console errors: none.
+- Unit coverage verifies 28-, 29-, 30-, and 31-day row/card counts.
+- Import validation requires the template month to equal the currently edited month.
+- Import validation requires exactly one header for every real calendar day, rejecting missing, duplicate, extra, or wrong-month dates.
+- The provided August workbook imports as 2026-08 with 31 days, 68 activities, and activity coverage on all 31 days.
+- The same August workbook is rejected when the edited month is February.
+- Production build completed successfully.
 
 ## Follow-up polish
 
-- P3: the live editor preview intentionally stays more compact than the exported poster because it shares the screen with the editor; exported JPG/PDF typography is enlarged at poster widths of 900 px and above.
+- P3: reference and implementation captures have slightly different browser anti-aliasing and crop padding; these do not affect the calendar layout or exported poster.
 
 final result: passed

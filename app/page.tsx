@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { buildPosterRowsForDays } from "./calendar-layout";
 import { daysInCalendarMonth, parseActivityWorkbook } from "./excel-import";
 
 type Category = "政治类" | "治理类" | "服务类";
@@ -137,19 +138,6 @@ function monthParts(month: string) {
   return { year, monthNumber };
 }
 
-function buildPosterRows(month: string) {
-  const { year, monthNumber } = monthParts(month);
-  const daysInMonth = daysInCalendarMonth(year, monthNumber);
-  const days = Array.from({ length: daysInMonth }, (_, index) => index + 1);
-  return [
-    days.slice(0, 6),
-    days.slice(6, 12),
-    days.slice(12, 18),
-    days.slice(18, 24),
-    days.slice(24),
-  ];
-}
-
 function dayLabel(month: string, day: number) {
   const { year, monthNumber } = monthParts(month);
   return ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][
@@ -188,16 +176,18 @@ export default function Home() {
   const [message, setMessage] = useState("正在读取本月活动…");
   const posterRef = useRef<HTMLDivElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
-  const skipMonthLoadRef = useRef<string | null>(null);
   const themes = useMemo(() => [...builtInThemes, ...customThemes], [customThemes]);
   const selectedTheme =
     themes.find((theme) => theme.id === config.theme) ?? builtInThemes[0];
 
-  const posterRows = useMemo(() => buildPosterRows(month), [month]);
   const daysInCurrentMonth = useMemo(() => {
     const { year, monthNumber } = monthParts(month);
     return daysInCalendarMonth(year, monthNumber);
   }, [month]);
+  const posterRows = useMemo(
+    () => buildPosterRowsForDays(daysInCurrentMonth),
+    [daysInCurrentMonth],
+  );
   const grouped = useMemo(() => {
     const map = new Map<string, Activity[]>();
     sortActivities(activities).forEach((activity) => {
@@ -209,12 +199,6 @@ export default function Home() {
   }, [activities]);
 
   useEffect(() => {
-    if (skipMonthLoadRef.current === month) {
-      skipMonthLoadRef.current = null;
-      setLoading(false);
-      return;
-    }
-
     const controller = new AbortController();
     setLoading(true);
     setMessage("正在读取本月活动…");
@@ -267,20 +251,15 @@ export default function Home() {
     setImporting(true);
     setMessage(`正在读取 ${file.name}…`);
     try {
-      const { year } = monthParts(month);
-      const imported = parseActivityWorkbook(await file.arrayBuffer(), year);
+      const imported = parseActivityWorkbook(await file.arrayBuffer(), month);
       const importedActivities: Activity[] = imported.activities.map((activity) => ({
         ...activity,
         id: newId(),
         category: activity.category as Category,
       }));
 
-      if (imported.month !== month) {
-        skipMonthLoadRef.current = imported.month;
-        setMonth(imported.month);
-      }
       setActivities(sortActivities(importedActivities));
-      setDraft(makeActivity(imported.month));
+      setDraft(makeActivity(month));
       setMessage(
         `已从 ${file.name} 导入 ${importedActivities.length} 项活动（${imported.daysInMonth} 天），确认后点击“保存本月”`,
       );
@@ -569,7 +548,11 @@ export default function Home() {
               <input
                 type="month"
                 value={month}
-                onChange={(event) => setMonth(event.target.value)}
+                onChange={(event) => {
+                  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(event.target.value)) {
+                    setMonth(event.target.value);
+                  }
+                }}
               />
             </label>
             <span className="count-pill">{activities.length} 项活动</span>
@@ -674,7 +657,7 @@ export default function Home() {
             <div className="excel-import">
               <div>
                 <strong>批量导入 Excel</strong>
-                <p>自动适配 28、29、30、31 天月份，导入后替换当前未保存列表。</p>
+                <p>模板月份和完整天数须与当前编辑月份一致，支持 28、29、30、31 天。</p>
               </div>
               <input
                 ref={importInputRef}
@@ -932,11 +915,11 @@ export default function Home() {
                     key={`row-${rowIndex}`}
                     style={
                       {
-                        "--columns": Math.max(6, row.length),
+                        "--columns": row.columns,
                       } as React.CSSProperties
                     }
                   >
-                    {row.map((day) => {
+                    {row.days.map((day) => {
                       const dayActivities = grouped.get(dateKey(month, day)) ?? [];
                       const activityCount = Math.min(dayActivities.length, 4);
                       return (
