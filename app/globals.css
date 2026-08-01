@@ -202,6 +202,14 @@ select:focus {
   font-weight: 800;
 }
 
+@font-face {
+  font-family: "Monu Yuedong";
+  src: url("/monuyuedong-1.2.ttf") format("truetype");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
 .text-button:disabled {
   cursor: wait;
   opacity: 0.58;
@@ -745,15 +753,17 @@ select:focus {
 .category-tag {
   display: inline-block;
   max-width: 100%;
-  overflow: hidden;
+  overflow: visible;
   padding: clamp(1px, 0.18cqw, 3px) clamp(2px, 0.35cqw, 6px);
   border-radius: clamp(2px, 0.28cqw, 5px);
   color: #fff;
+  font-family: "Monu Yuedong", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: clamp(5px, 0.79cqw, 13px);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
 }
 
 .tag-政治类 {
@@ -806,12 +816,10 @@ select:focus {
 }
 
 .activity-count-2 .category-tag {
-  max-height: 1.2em;
+  max-height: none;
   padding-block: 1px;
   font-size: clamp(7px, 0.86cqw, 14px);
   line-height: 1.02;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .activity-count-3 .day-activities {
@@ -834,29 +842,30 @@ select:focus {
   display: flex;
   min-height: 0;
   overflow: hidden;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  gap: clamp(2px, 0.24cqw, 4px);
   line-height: 1;
 }
 
 .activity-count-3 .poster-activity p {
-  width: 100%;
-  margin-bottom: 0;
-  font-size: clamp(6px, 0.78cqw, 13px);
-  line-height: 1;
+  display: none;
 }
 
 .activity-count-3 .poster-activity p strong {
   font-size: 1.15em;
 }
 
+.activity-count-3 .poster-activity p span {
+  display: none;
+}
+
 .activity-count-3 .category-tag {
-  max-height: 1.15em;
+  min-width: 0;
+  max-height: none;
+  flex: 1;
   padding: 1px clamp(2px, 0.3cqw, 5px);
-  font-size: clamp(7px, 0.88cqw, 15px);
+  font-size: clamp(7px, 0.72cqw, 12px);
   line-height: 1.02;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 @container (min-width: 900px) {
@@ -868,12 +877,8 @@ select:focus {
     gap: 2px;
   }
 
-  .activity-count-3 .poster-activity p {
-    font-size: clamp(11px, 0.82cqw, 13px);
-  }
-
   .activity-count-3 .category-tag {
-    font-size: clamp(11px, 0.76cqw, 12px);
+    font-size: clamp(10px, 0.72cqw, 12px);
   }
 }
 
@@ -903,15 +908,7 @@ select:focus {
 }
 
 .activity-count-4 .poster-activity p {
-  display: flex;
-  min-width: 0;
-  flex: 0 1 auto;
-  align-items: center;
-  gap: clamp(1px, 0.16cqw, 3px);
-  margin-bottom: 0;
-  font-size: clamp(8px, 0.7cqw, 11px);
-  line-height: 1;
-  white-space: nowrap;
+  display: none;
 }
 
 .activity-count-4 .poster-activity p i {
@@ -932,13 +929,32 @@ select:focus {
 
 .activity-count-4 .category-tag {
   min-width: 0;
-  max-height: 1.35em;
+  max-height: none;
   flex: 1;
-  padding: clamp(1px, 0.14cqw, 2px) clamp(3px, 0.34cqw, 6px);
-  font-size: clamp(9px, 0.76cqw, 12px);
-  line-height: 1.08;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: 0 clamp(3px, 0.34cqw, 6px);
+  font-size: clamp(7px, 0.68cqw, 11px);
+  line-height: 1;
+}
+
+.activity-count-2 .category-tag.title-medium,
+.activity-count-3 .category-tag.title-medium,
+.activity-count-4 .category-tag.title-medium {
+  letter-spacing: -0.02em;
+}
+
+.activity-count-2 .category-tag.title-long {
+  font-size: clamp(7px, 0.72cqw, 11px);
+  letter-spacing: -0.03em;
+}
+
+.activity-count-3 .category-tag.title-long {
+  font-size: clamp(6px, 0.66cqw, 10px);
+  letter-spacing: -0.035em;
+}
+
+.activity-count-4 .category-tag.title-long {
+  font-size: clamp(6px, 0.58cqw, 9px);
+  letter-spacing: -0.04em;
 }
 
 .poster-a3 .poster-header {
