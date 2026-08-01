@@ -994,7 +994,7 @@ select:focus {
   max-width: 100%;
   align-items: center;
   padding: 1px clamp(2px, 0.3cqw, 5px);
-  font-size: clamp(6px, 0.62cqw, 10px);
+  font-size: 7.5px;
   line-height: 1;
 }
 
@@ -1013,7 +1013,6 @@ select:focus {
 }
 
 .activity-count-4 .category-tag.title-long {
-  font-size: clamp(6px, 0.58cqw, 9px);
   letter-spacing: -0.04em;
 }
 
