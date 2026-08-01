@@ -813,14 +813,14 @@ select:focus {
 .activity-count-2 .poster-activity p {
   width: 100%;
   margin-bottom: clamp(1px, 0.14cqw, 2px);
-  font-size: clamp(7px, 0.82cqw, 14px);
+  font-size: clamp(6px, 0.72cqw, 12px);
   line-height: 1;
 }
 
 .activity-count-2 .category-tag {
   max-height: none;
   padding: 1px clamp(3px, 0.36cqw, 6px);
-  font-size: clamp(7px, 0.98cqw, 18px);
+  font-size: clamp(7px, 0.82cqw, 14px);
   line-height: 1.06;
 }
 
@@ -858,7 +858,7 @@ select:focus {
   overflow: hidden;
   align-items: center;
   gap: clamp(1px, 0.16cqw, 3px);
-  font-size: clamp(6px, 0.68cqw, 11px);
+  font-size: clamp(6px, 0.72cqw, 12px);
   line-height: 1;
   white-space: nowrap;
 }
@@ -880,12 +880,13 @@ select:focus {
 
 .activity-count-3 .category-tag {
   display: flex;
-  width: 100%;
+  width: fit-content;
   min-width: 0;
   max-height: none;
+  max-width: 100%;
   align-items: center;
   padding: 1px clamp(2px, 0.3cqw, 5px);
-  font-size: clamp(7px, 0.75cqw, 12px);
+  font-size: clamp(7px, 0.82cqw, 14px);
   line-height: 1;
 }
 
@@ -898,8 +899,9 @@ select:focus {
     gap: 2px;
   }
 
+  .activity-count-2 .category-tag,
   .activity-count-3 .category-tag {
-    font-size: clamp(10px, 0.72cqw, 12px);
+    font-size: clamp(10px, 0.82cqw, 14px);
   }
 }
 
@@ -961,11 +963,12 @@ select:focus {
 
 .activity-count-4 .category-tag {
   display: flex;
-  width: 100%;
+  width: fit-content;
   min-width: 0;
   max-height: none;
+  max-width: 100%;
   align-items: center;
-  padding: 1px clamp(2px, 0.28cqw, 5px);
+  padding: 1px clamp(2px, 0.3cqw, 5px);
   font-size: clamp(6px, 0.62cqw, 10px);
   line-height: 1;
 }
@@ -977,12 +980,12 @@ select:focus {
 }
 
 .activity-count-2 .category-tag.title-long {
-  font-size: clamp(7px, 0.82cqw, 16px);
+  font-size: clamp(7px, 0.72cqw, 12px);
   letter-spacing: -0.03em;
 }
 
 .activity-count-3 .category-tag.title-long {
-  font-size: clamp(7px, 0.7cqw, 11px);
+  font-size: clamp(7px, 0.72cqw, 12px);
   letter-spacing: -0.035em;
 }
 
