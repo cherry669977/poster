@@ -202,14 +202,6 @@ select:focus {
   font-weight: 800;
 }
 
-@font-face {
-  font-family: "Monu Yuedong";
-  src: url("/monuyuedong-1.2.ttf") format("truetype");
-  font-display: swap;
-  font-style: normal;
-  font-weight: 400;
-}
-
 .text-button:disabled {
   cursor: wait;
   opacity: 0.58;
@@ -765,9 +757,10 @@ select:focus {
   padding: clamp(1px, 0.18cqw, 3px) clamp(2px, 0.35cqw, 6px);
   border-radius: clamp(2px, 0.28cqw, 5px);
   color: #fff;
-  font-family: "Monu Yuedong", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-family:
+    "Alibaba PuHuiTi ExtraBold", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: clamp(5px, 0.79cqw, 13px);
-  font-weight: 400;
+  font-weight: 800;
   line-height: 1.15;
   overflow-wrap: anywhere;
   text-overflow: clip;
