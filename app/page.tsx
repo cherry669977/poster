@@ -939,12 +939,15 @@ export default function Home() {
                                   <i />
                                   <strong>
                                     {activity.startTime}
-                                    {activity.endTime ? `–${activity.endTime}` : ""}
+                                    {activityCount < 4 && activity.endTime
+                                      ? `–${activity.endTime}`
+                                      : ""}
                                   </strong>
                                   {activity.location && <span>/ {activity.location}</span>}
                                 </p>
                                 <b
                                   className={`category-tag tag-${activity.category}`}
+                                  title={activity.title}
                                 >
                                   {activity.title}
                                 </b>
