@@ -7,6 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { ArrowsInIcon } from "@phosphor-icons/react/ArrowsIn";
+import { ArrowsOutIcon } from "@phosphor-icons/react/ArrowsOut";
 import { UploadSimpleIcon } from "@phosphor-icons/react/UploadSimple";
 import { buildPosterRowsForDays } from "./calendar-layout";
 import { daysInCalendarMonth, parseActivityWorkbook } from "./excel-import";
@@ -174,6 +176,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [, setMessage] = useState("正在读取本月活动…");
   const posterRef = useRef<HTMLDivElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -198,6 +201,16 @@ export default function Home() {
     });
     return map;
   }, [activities]);
+
+  useEffect(() => {
+    const syncFullscreenState = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    syncFullscreenState();
+    return () => document.removeEventListener("fullscreenchange", syncFullscreenState);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -300,6 +313,18 @@ export default function Home() {
       setMessage("保存失败，请检查网络后重试");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch {
+      setMessage("当前浏览器暂不支持全屏操作");
     }
   }
 
@@ -532,6 +557,21 @@ export default function Home() {
         <div className="save-block">
           <button className="primary-button" onClick={saveMonth} disabled={saving || loading}>
             {saving ? "保存中…" : "保存本月"}
+          </button>
+          <button
+            type="button"
+            className="fullscreen-button"
+            onClick={toggleFullscreen}
+            aria-label={isFullscreen ? "退出全屏" : "进入全屏"}
+            aria-pressed={isFullscreen}
+            title={isFullscreen ? "退出全屏" : "进入全屏"}
+          >
+            {isFullscreen ? (
+              <ArrowsInIcon size={18} weight="bold" aria-hidden="true" />
+            ) : (
+              <ArrowsOutIcon size={18} weight="bold" aria-hidden="true" />
+            )}
+            <span>{isFullscreen ? "退出全屏" : "全屏"}</span>
           </button>
         </div>
       </header>
