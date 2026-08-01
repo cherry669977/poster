@@ -692,18 +692,26 @@ select:focus {
 .calendar-cell h3 {
   color: var(--title-color);
   align-items: baseline;
-  gap: 2px;
-  margin: 0 0 clamp(2px, 0.4cqw, 6px);
+  gap: 1px;
+  margin: 0 0 clamp(1px, 0.24cqw, 4px);
   font-family:
     "Alibaba PuHuiTi ExtraBold", "Microsoft YaHei", "PingFang SC", sans-serif;
-  font-size: clamp(8px, 1.4cqw, 24px);
+  font-size: clamp(8px, 1.05cqw, 17px);
   font-weight: 800;
   line-height: 1;
   display: flex;
 }
 
 .calendar-cell h3 strong {
-  font-size: 1.25em;
+  font-size: 1.14em;
+  letter-spacing: -0.02em;
+}
+
+.calendar-cell h3 span {
+  opacity: 0.82;
+  font-size: 0.9em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .day-activities {
