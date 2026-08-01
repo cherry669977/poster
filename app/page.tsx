@@ -558,7 +558,6 @@ export default function Home() {
             <div className="section-heading">
               <div>
                 <h2>海报样式</h2>
-                <p>数据不变，随时切换视觉主题</p>
               </div>
               <button className="text-button" onClick={startThemeBuilder}>
                 ＋ 新增模板
@@ -647,7 +646,6 @@ export default function Home() {
             <div className="section-heading">
               <div>
                 <h2>新增活动</h2>
-                <p>每项活动填写一行</p>
               </div>
               <input
                 ref={importInputRef}
