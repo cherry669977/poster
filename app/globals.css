@@ -846,7 +846,7 @@ select:focus {
 .activity-count-2 .category-tag {
   max-height: none;
   padding: 1px clamp(3px, 0.36cqw, 6px);
-  font-size: clamp(7.7px, 0.82cqw, 14px);
+  font-size: 8px;
   line-height: 1.06;
 }
 
@@ -925,7 +925,6 @@ select:focus {
     gap: 2px;
   }
 
-  .activity-count-2 .category-tag,
   .activity-count-3 .category-tag {
     font-size: clamp(10px, 0.82cqw, 14px);
   }
@@ -1006,7 +1005,6 @@ select:focus {
 }
 
 .activity-count-2 .category-tag.title-long {
-  font-size: clamp(7px, 0.72cqw, 12px);
   letter-spacing: -0.03em;
 }
 
