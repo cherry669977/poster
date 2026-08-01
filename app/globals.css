@@ -820,7 +820,7 @@ select:focus {
 .activity-count-2 .category-tag {
   max-height: none;
   padding: 1px clamp(3px, 0.36cqw, 6px);
-  font-size: clamp(7px, 0.82cqw, 14px);
+  font-size: clamp(7.7px, 0.82cqw, 14px);
   line-height: 1.06;
 }
 
