@@ -994,7 +994,7 @@ select:focus {
   max-width: 100%;
   align-items: center;
   padding: 1px clamp(2px, 0.3cqw, 5px);
-  font-size: 7.5px;
+  font-size: 9.5px;
   line-height: 1;
 }
 
