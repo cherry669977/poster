@@ -570,6 +570,32 @@ select.select-placeholder option:not(:disabled) {
   padding-bottom: 80px;
 }
 
+.clear-activities-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid #efc9ce;
+  border-radius: 7px;
+  color: #b8404b;
+  background: #fff7f8;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.clear-activities-button:hover,
+.clear-activities-button:focus-visible {
+  border-color: #dc8f98;
+  outline: none;
+  background: #ffedef;
+}
+
+.clear-activities-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .activity-tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 116px;

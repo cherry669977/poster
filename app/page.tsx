@@ -11,6 +11,7 @@ import { ArrowsInIcon } from "@phosphor-icons/react/ArrowsIn";
 import { ArrowsOutIcon } from "@phosphor-icons/react/ArrowsOut";
 import { CalendarBlankIcon } from "@phosphor-icons/react/CalendarBlank";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/MagnifyingGlass";
+import { TrashIcon } from "@phosphor-icons/react/Trash";
 import { UploadSimpleIcon } from "@phosphor-icons/react/UploadSimple";
 import { buildPosterRowsForDays } from "./calendar-layout";
 import { daysInCalendarMonth, parseActivityWorkbook } from "./excel-import";
@@ -410,6 +411,20 @@ export default function Home() {
       sortActivities([...rows, { ...activity, id: newId() }]),
     );
     setMessage("已复制活动");
+  }
+
+  function clearAllActivities() {
+    if (!activities.length) return;
+
+    const confirmed = window.confirm(
+      `确定清除${formatChineseMonth(month)}的全部 ${activities.length} 项活动吗？\n\n清除后需点击“保存本月”才会保存更改。`,
+    );
+    if (!confirmed) return;
+
+    setActivities([]);
+    setActivityQuery("");
+    setActivityDay("");
+    setMessage("已清除本月全部活动，点击“保存本月”后生效");
   }
 
   async function saveMonth() {
@@ -974,6 +989,17 @@ export default function Home() {
                 <h2>本月活动</h2>
                 <p>搜索定位后可直接修改、复制或删除</p>
               </div>
+              {!!activities.length && (
+                <button
+                  className="clear-activities-button"
+                  type="button"
+                  onClick={clearAllActivities}
+                  disabled={saving || loading}
+                >
+                  <TrashIcon size={14} weight="bold" aria-hidden="true" />
+                  清空全部
+                </button>
+              )}
             </div>
             {!!activities.length && (
               <>
