@@ -9,6 +9,7 @@ import {
 } from "react";
 import { ArrowsInIcon } from "@phosphor-icons/react/ArrowsIn";
 import { ArrowsOutIcon } from "@phosphor-icons/react/ArrowsOut";
+import { CalendarBlankIcon } from "@phosphor-icons/react/CalendarBlank";
 import { UploadSimpleIcon } from "@phosphor-icons/react/UploadSimple";
 import { buildPosterRowsForDays } from "./calendar-layout";
 import { daysInCalendarMonth, parseActivityWorkbook } from "./excel-import";
@@ -58,6 +59,21 @@ const categories: Array<{ id: Category; color: string }> = [
 ];
 
 const activityTypes = ["社区学校", "便民市集", "健康咨询室", "法律咨询室"];
+
+const chineseMonthNames = [
+  "一月",
+  "二月",
+  "三月",
+  "四月",
+  "五月",
+  "六月",
+  "七月",
+  "八月",
+  "九月",
+  "十月",
+  "十一月",
+  "十二月",
+];
 
 const builtInThemes: PosterTheme[] = [
   {
@@ -141,6 +157,11 @@ function monthParts(month: string) {
   return { year, monthNumber };
 }
 
+function formatChineseMonth(month: string) {
+  const { year, monthNumber } = monthParts(month);
+  return `${year}年${monthNumber}月`;
+}
+
 function dayLabel(month: string, day: number) {
   const { year, monthNumber } = monthParts(month);
   return ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][
@@ -177,9 +198,14 @@ export default function Home() {
   const [saving, setSaving] = useState(false);
   const [importing, setImporting] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
+  const [monthPickerYear, setMonthPickerYear] = useState(
+    () => monthParts(localMonth()).year,
+  );
   const [, setMessage] = useState("正在读取本月活动…");
   const posterRef = useRef<HTMLDivElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
+  const monthPickerRef = useRef<HTMLDivElement>(null);
   const themes = useMemo(() => [...builtInThemes, ...customThemes], [customThemes]);
   const selectedTheme =
     themes.find((theme) => theme.id === config.theme) ?? builtInThemes[0];
@@ -211,6 +237,26 @@ export default function Home() {
     syncFullscreenState();
     return () => document.removeEventListener("fullscreenchange", syncFullscreenState);
   }, []);
+
+  useEffect(() => {
+    if (!monthPickerOpen) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!monthPickerRef.current?.contains(event.target as Node)) {
+        setMonthPickerOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMonthPickerOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [monthPickerOpen]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -579,18 +625,75 @@ export default function Home() {
       <section className="workspace">
         <aside className="editor-panel">
           <div className="panel-section month-section">
-            <label>
-              <span>编辑月份</span>
-              <input
-                type="month"
-                value={month}
-                onChange={(event) => {
-                  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(event.target.value)) {
-                    setMonth(event.target.value);
-                  }
+            <div className="month-field" ref={monthPickerRef}>
+              <span className="month-field-label" id="month-picker-label">
+                编辑月份
+              </span>
+              <button
+                type="button"
+                className="month-picker-trigger"
+                aria-labelledby="month-picker-label month-picker-value"
+                aria-haspopup="dialog"
+                aria-expanded={monthPickerOpen}
+                onClick={() => {
+                  setMonthPickerYear(monthParts(month).year);
+                  setMonthPickerOpen((open) => !open);
                 }}
-              />
-            </label>
+              >
+                <span id="month-picker-value">{formatChineseMonth(month)}</span>
+                <CalendarBlankIcon size={22} weight="bold" aria-hidden="true" />
+              </button>
+
+              {monthPickerOpen && (
+                <div
+                  className="month-picker-popover"
+                  role="dialog"
+                  aria-label="选择月份"
+                >
+                  <div className="month-picker-header">
+                    <button
+                      type="button"
+                      className="month-picker-nav"
+                      onClick={() => setMonthPickerYear((year) => year - 1)}
+                      aria-label="上一年"
+                    >
+                      ‹
+                    </button>
+                    <strong>{monthPickerYear}年</strong>
+                    <button
+                      type="button"
+                      className="month-picker-nav"
+                      onClick={() => setMonthPickerYear((year) => year + 1)}
+                      aria-label="下一年"
+                    >
+                      ›
+                    </button>
+                  </div>
+                  <div className="month-picker-grid">
+                    {chineseMonthNames.map((monthName, index) => {
+                      const monthNumber = index + 1;
+                      const monthValue = `${monthPickerYear}-${String(monthNumber).padStart(2, "0")}`;
+                      const isSelected = monthValue === month;
+                      return (
+                        <button
+                          type="button"
+                          key={monthName}
+                          className={isSelected ? "is-selected" : ""}
+                          aria-pressed={isSelected}
+                          onClick={() => {
+                            setMonth(monthValue);
+                            setMonthPickerOpen(false);
+                          }}
+                        >
+                          {monthName}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="month-picker-hint">请选择要编辑的月份</p>
+                </div>
+              )}
+            </div>
             <span className="count-pill">{activities.length} 项活动</span>
           </div>
 
