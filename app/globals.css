@@ -474,6 +474,43 @@ select:focus {
   gap: 11px;
 }
 
+.blankable-input {
+  position: relative;
+}
+
+.blankable-input input {
+  display: block;
+}
+
+.input-placeholder {
+  position: absolute;
+  top: 50%;
+  right: 34px;
+  left: 10px;
+  overflow: hidden;
+  color: #8a92a7;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 22px;
+  pointer-events: none;
+  text-overflow: ellipsis;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.blankable-input:focus-within .input-placeholder {
+  opacity: 0;
+}
+
+select.select-placeholder {
+  color: #8a92a7;
+}
+
+select.select-placeholder option:not(:disabled) {
+  color: var(--ink);
+}
+
 .wide-field {
   grid-column: 1 / -1;
 }

@@ -28,6 +28,10 @@ type Activity = {
   category: Category;
 };
 
+type ActivityDraft = Omit<Activity, "category"> & {
+  category: Category | "";
+};
+
 type ScheduleConfig = {
   theme: string;
   stationName: string;
@@ -141,15 +145,15 @@ function newId() {
     : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function makeActivity(month: string): Activity {
+function makeActivity(_month: string): ActivityDraft {
   return {
     id: newId(),
-    date: `${month}-01`,
-    startTime: "09:00",
-    endTime: "10:00",
-    location: "社区学校",
+    date: "",
+    startTime: "",
+    endTime: "",
+    location: "",
     title: "",
-    category: "服务类",
+    category: "",
   };
 }
 
@@ -193,7 +197,7 @@ export default function Home() {
     palette: { ...builtInThemes[0].palette },
     custom: true,
   });
-  const [draft, setDraft] = useState<Activity>(() => makeActivity(localMonth()));
+  const [draft, setDraft] = useState<ActivityDraft>(() => makeActivity(localMonth()));
   const [format, setFormat] = useState<OutputFormat>("screen");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -320,17 +324,45 @@ export default function Home() {
     return () => controller.abort();
   }, [month]);
 
-  function updateDraft<K extends keyof Activity>(key: K, value: Activity[K]) {
+  function updateDraft<K extends keyof ActivityDraft>(
+    key: K,
+    value: ActivityDraft[K],
+  ) {
     setDraft((current) => ({ ...current, [key]: value }));
   }
 
   function addActivity() {
+    if (!draft.date) {
+      setMessage("请选择日期");
+      return;
+    }
+    if (!draft.startTime) {
+      setMessage("请选择开始时间");
+      return;
+    }
+    if (!draft.endTime) {
+      setMessage("请选择结束时间");
+      return;
+    }
     if (!draft.title.trim()) {
       setMessage("请先填写活动名称");
       return;
     }
-    setActivities((rows) => sortActivities([...rows, { ...draft, title: draft.title.trim() }]));
-    setDraft({ ...makeActivity(month), date: draft.date, category: draft.category });
+    if (!draft.location) {
+      setMessage("请选择活动类型");
+      return;
+    }
+    if (!draft.category) {
+      setMessage("请选择活动类别");
+      return;
+    }
+    const nextActivity: Activity = {
+      ...draft,
+      title: draft.title.trim(),
+      category: draft.category,
+    };
+    setActivities((rows) => sortActivities([...rows, nextActivity]));
+    setDraft(makeActivity(month));
     setMessage("已加入列表，记得点击“保存本月”");
   }
 
@@ -847,29 +879,45 @@ export default function Home() {
             <div className="form-grid">
               <label className="wide-field">
                 <span>日期</span>
-                <input
-                  type="date"
-                  min={`${month}-01`}
-                  max={`${month}-${String(daysInCurrentMonth).padStart(2, "0")}`}
-                  value={draft.date}
-                  onChange={(event) => updateDraft("date", event.target.value)}
-                />
+                <div className="blankable-input">
+                  <input
+                    type="date"
+                    min={`${month}-01`}
+                    max={`${month}-${String(daysInCurrentMonth).padStart(2, "0")}`}
+                    value={draft.date}
+                    onChange={(event) => updateDraft("date", event.target.value)}
+                    required
+                  />
+                  {!draft.date && <span className="input-placeholder">选择日期</span>}
+                </div>
               </label>
               <label>
                 <span>开始时间</span>
-                <input
-                  type="time"
-                  value={draft.startTime}
-                  onChange={(event) => updateDraft("startTime", event.target.value)}
-                />
+                <div className="blankable-input">
+                  <input
+                    type="time"
+                    value={draft.startTime}
+                    onChange={(event) => updateDraft("startTime", event.target.value)}
+                    required
+                  />
+                  {!draft.startTime && (
+                    <span className="input-placeholder">选择开始时间</span>
+                  )}
+                </div>
               </label>
               <label>
                 <span>结束时间</span>
-                <input
-                  type="time"
-                  value={draft.endTime}
-                  onChange={(event) => updateDraft("endTime", event.target.value)}
-                />
+                <div className="blankable-input">
+                  <input
+                    type="time"
+                    value={draft.endTime}
+                    onChange={(event) => updateDraft("endTime", event.target.value)}
+                    required
+                  />
+                  {!draft.endTime && (
+                    <span className="input-placeholder">选择结束时间</span>
+                  )}
+                </div>
               </label>
               <label className="wide-field">
                 <span>活动名称</span>
@@ -885,9 +933,14 @@ export default function Home() {
               <label className="wide-field">
                 <span>活动类型</span>
                 <select
+                  className={!draft.location ? "select-placeholder" : undefined}
                   value={draft.location}
                   onChange={(event) => updateDraft("location", event.target.value)}
+                  required
                 >
+                  <option value="" disabled>
+                    选择活动类型
+                  </option>
                   {activityTypes.map((activityType) => (
                     <option key={activityType}>{activityType}</option>
                   ))}
@@ -896,9 +949,14 @@ export default function Home() {
               <label className="wide-field">
                 <span>活动类别</span>
                 <select
+                  className={!draft.category ? "select-placeholder" : undefined}
                   value={draft.category}
                   onChange={(event) => updateDraft("category", event.target.value as Category)}
+                  required
                 >
+                  <option value="" disabled>
+                    选择活动类别
+                  </option>
                   {categories.map((category) => (
                     <option key={category.id}>{category.id}</option>
                   ))}
