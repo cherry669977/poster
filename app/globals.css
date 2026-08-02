@@ -965,7 +965,7 @@ select:focus {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 clamp(1px, 0.12cqw, 2px);
-  font-size: clamp(5px, 0.53cqw, 9px);
+  font-size: 11px;
   line-height: 1;
   white-space: normal;
 }
