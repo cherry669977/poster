@@ -912,7 +912,7 @@ select:focus {
   max-width: 100%;
   align-items: center;
   padding: 1px clamp(2px, 0.3cqw, 5px);
-  font-size: clamp(7.7px, 0.82cqw, 14px);
+  font-size: 14px;
   line-height: 1;
 }
 
@@ -926,7 +926,7 @@ select:focus {
   }
 
   .activity-count-3 .category-tag {
-    font-size: clamp(10px, 0.82cqw, 14px);
+    font-size: 14px;
   }
 }
 
