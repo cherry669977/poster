@@ -10,6 +10,7 @@ import {
 import { ArrowsInIcon } from "@phosphor-icons/react/ArrowsIn";
 import { ArrowsOutIcon } from "@phosphor-icons/react/ArrowsOut";
 import { CalendarBlankIcon } from "@phosphor-icons/react/CalendarBlank";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/MagnifyingGlass";
 import { UploadSimpleIcon } from "@phosphor-icons/react/UploadSimple";
 import { buildPosterRowsForDays } from "./calendar-layout";
 import { daysInCalendarMonth, parseActivityWorkbook } from "./excel-import";
@@ -199,6 +200,8 @@ export default function Home() {
   const [importing, setImporting] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
+  const [activityQuery, setActivityQuery] = useState("");
+  const [activityDay, setActivityDay] = useState("");
   const [monthPickerYear, setMonthPickerYear] = useState(
     () => monthParts(localMonth()).year,
   );
@@ -227,6 +230,36 @@ export default function Home() {
     });
     return map;
   }, [activities]);
+  const activityDates = useMemo(
+    () => [...new Set(sortActivities(activities).map((activity) => activity.date))],
+    [activities],
+  );
+  const filteredActivities = useMemo(() => {
+    const query = activityQuery.trim().toLowerCase();
+    const { monthNumber } = monthParts(month);
+
+    return sortActivities(activities).filter((activity) => {
+      if (activityDay && activity.date !== activityDay) return false;
+      if (!query) return true;
+
+      const day = Number(activity.date.slice(-2));
+      const searchableText = [
+        activity.date,
+        `${monthNumber}月${day}日`,
+        `${day}日`,
+        dayLabel(month, day),
+        activity.startTime,
+        activity.endTime,
+        activity.location,
+        activity.title,
+        activity.category,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return searchableText.includes(query);
+    });
+  }, [activities, activityDay, activityQuery, month]);
 
   useEffect(() => {
     const syncFullscreenState = () => {
@@ -260,6 +293,8 @@ export default function Home() {
 
   useEffect(() => {
     const controller = new AbortController();
+    setActivityQuery("");
+    setActivityDay("");
     setLoading(true);
     setMessage("正在读取本月活动…");
     Promise.all([
@@ -319,6 +354,8 @@ export default function Home() {
       }));
 
       setActivities(sortActivities(importedActivities));
+      setActivityQuery("");
+      setActivityDay("");
       setDraft(makeActivity(month));
       setMessage(
         `已从 ${file.name} 导入 ${importedActivities.length} 项活动（${imported.daysInMonth} 天），确认后点击“保存本月”`,
@@ -877,9 +914,58 @@ export default function Home() {
             <div className="section-heading">
               <div>
                 <h2>本月活动</h2>
-                <p>可直接修改、复制或删除</p>
+                <p>搜索定位后可直接修改、复制或删除</p>
               </div>
             </div>
+            {!!activities.length && (
+              <>
+                <div className="activity-tools">
+                  <div className="activity-search">
+                    <MagnifyingGlassIcon size={16} weight="bold" aria-hidden="true" />
+                    <input
+                      type="search"
+                      aria-label="搜索本月活动"
+                      placeholder="搜索日期、名称、时间或类型"
+                      value={activityQuery}
+                      onChange={(event) => setActivityQuery(event.target.value)}
+                    />
+                  </div>
+                  <select
+                    className="activity-day-filter"
+                    aria-label="按日期筛选活动"
+                    value={activityDay}
+                    onChange={(event) => setActivityDay(event.target.value)}
+                  >
+                    <option value="">全部日期</option>
+                    {activityDates.map((date) => {
+                      const day = Number(date.slice(-2));
+                      const count = activities.filter((activity) => activity.date === date).length;
+                      return (
+                        <option value={date} key={date}>
+                          {day}日 {dayLabel(month, day)} · {count}项
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+                <div className="activity-filter-status" aria-live="polite">
+                  <span>
+                    显示 {filteredActivities.length} / {activities.length} 项
+                  </span>
+                  {(activityQuery || activityDay) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivityQuery("");
+                        setActivityDay("");
+                      }}
+                    >
+                      清除筛选
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
             <div className="activity-list">
               {!activities.length && (
                 <div className="empty-state">
@@ -887,7 +973,22 @@ export default function Home() {
                   <p>还没有活动，从上方添加第一项吧。</p>
                 </div>
               )}
-              {sortActivities(activities).map((activity) => (
+              {!!activities.length && !filteredActivities.length && (
+                <div className="empty-state compact-empty-state">
+                  <span>搜</span>
+                  <p>没有找到匹配的活动，请换个关键词或日期。</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActivityQuery("");
+                      setActivityDay("");
+                    }}
+                  >
+                    查看全部活动
+                  </button>
+                </div>
+              )}
+              {filteredActivities.map((activity) => (
                 <article className="activity-row" key={activity.id}>
                   <div className="row-date">
                     <strong>{Number(activity.date.slice(-2))}</strong>
