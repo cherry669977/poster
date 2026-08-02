@@ -854,7 +854,7 @@ export default function Home() {
             <span className="count-pill">{activities.length} 项活动</span>
           </div>
 
-          <div className="panel-section">
+          <div className="panel-section add-activity-section">
             <div className="section-heading">
               <div>
                 <h2>新增活动</h2>
@@ -877,7 +877,7 @@ export default function Home() {
               </button>
             </div>
             <div className="form-grid">
-              <label className="wide-field">
+              <label className="activity-date-field">
                 <span>日期</span>
                 <div className="blankable-input">
                   <input
@@ -891,7 +891,7 @@ export default function Home() {
                   {!draft.date && <span className="input-placeholder">选择日期</span>}
                 </div>
               </label>
-              <label>
+              <label className="activity-time-field">
                 <span>开始时间</span>
                 <div className="blankable-input">
                   <input
@@ -905,7 +905,7 @@ export default function Home() {
                   )}
                 </div>
               </label>
-              <label>
+              <label className="activity-time-field">
                 <span>结束时间</span>
                 <div className="blankable-input">
                   <input
@@ -919,7 +919,7 @@ export default function Home() {
                   )}
                 </div>
               </label>
-              <label className="wide-field">
+              <label className="activity-title-field">
                 <span>活动名称</span>
                 <input
                   value={draft.title}
@@ -930,7 +930,7 @@ export default function Home() {
                   }}
                 />
               </label>
-              <label className="wide-field">
+              <label className="activity-select-field">
                 <span>活动类型</span>
                 <select
                   className={!draft.location ? "select-placeholder" : undefined}
@@ -946,7 +946,7 @@ export default function Home() {
                   ))}
                 </select>
               </label>
-              <label className="wide-field">
+              <label className="activity-select-field">
                 <span>活动类别</span>
                 <select
                   className={!draft.category ? "select-placeholder" : undefined}

@@ -470,8 +470,51 @@ select:focus {
 
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 11px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #e5e8f1;
+  border-radius: 11px;
+  background: #f8f9fc;
+}
+
+.add-activity-section {
+  padding-block: 15px;
+}
+
+.add-activity-section .section-heading {
+  margin-bottom: 10px;
+}
+
+.form-grid label > span {
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+
+.form-grid input,
+.form-grid select {
+  min-height: 34px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.activity-date-field,
+.activity-time-field {
+  grid-column: span 2;
+}
+
+.activity-title-field {
+  grid-column: 1 / -1;
+}
+
+.activity-select-field {
+  grid-column: span 3;
+}
+
+.form-grid + .add-button {
+  margin-top: 9px;
+  padding: 9px;
 }
 
 .blankable-input {
@@ -490,7 +533,7 @@ select:focus {
   overflow: hidden;
   color: #8a92a7;
   background: #fff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 22px;
   pointer-events: none;
