@@ -206,7 +206,6 @@ export default function Home() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [activityQuery, setActivityQuery] = useState("");
-  const [activityDay, setActivityDay] = useState("");
   const [monthPickerYear, setMonthPickerYear] = useState(
     () => monthParts(localMonth()).year,
   );
@@ -235,16 +234,18 @@ export default function Home() {
     });
     return map;
   }, [activities]);
-  const activityDates = useMemo(
-    () => [...new Set(sortActivities(activities).map((activity) => activity.date))],
-    [activities],
+  const selectedDateActivities = useMemo(
+    () =>
+      draft.date
+        ? sortActivities(activities.filter((activity) => activity.date === draft.date))
+        : [],
+    [activities, draft.date],
   );
   const filteredActivities = useMemo(() => {
     const query = activityQuery.trim().toLowerCase();
     const { monthNumber } = monthParts(month);
 
-    return sortActivities(activities).filter((activity) => {
-      if (activityDay && activity.date !== activityDay) return false;
+    return selectedDateActivities.filter((activity) => {
       if (!query) return true;
 
       const day = Number(activity.date.slice(-2));
@@ -264,7 +265,10 @@ export default function Home() {
 
       return searchableText.includes(query);
     });
-  }, [activities, activityDay, activityQuery, month]);
+  }, [activityQuery, month, selectedDateActivities]);
+  const selectedDateTitle = draft.date
+    ? `${draft.date.replaceAll("-", "/")}的活动`
+    : "请选择日期";
 
   useEffect(() => {
     const syncFullscreenState = () => {
@@ -299,7 +303,6 @@ export default function Home() {
   useEffect(() => {
     const controller = new AbortController();
     setActivityQuery("");
-    setActivityDay("");
     setLoading(true);
     setMessage("正在读取本月活动…");
     Promise.all([
@@ -363,7 +366,7 @@ export default function Home() {
       category: draft.category,
     };
     setActivities((rows) => sortActivities([...rows, nextActivity]));
-    setDraft(makeActivity(month));
+    setDraft({ ...makeActivity(month), date: draft.date });
     setMessage("已加入列表，记得点击“保存本月”");
   }
 
@@ -388,7 +391,6 @@ export default function Home() {
 
       setActivities(sortActivities(importedActivities));
       setActivityQuery("");
-      setActivityDay("");
       setDraft(makeActivity(month));
       setMessage(
         `已从 ${file.name} 导入 ${importedActivities.length} 项活动（${imported.daysInMonth} 天），确认后点击“保存本月”`,
@@ -423,7 +425,6 @@ export default function Home() {
 
     setActivities([]);
     setActivityQuery("");
-    setActivityDay("");
     setMessage("已清除本月全部活动，点击“保存本月”后生效");
   }
 
@@ -901,6 +902,7 @@ export default function Home() {
                     max={`${month}-${String(daysInCurrentMonth).padStart(2, "0")}`}
                     value={draft.date}
                     onChange={(event) => updateDraft("date", event.target.value)}
+                    onBlur={(event) => updateDraft("date", event.currentTarget.value)}
                     required
                   />
                   {!draft.date && <span className="input-placeholder">选择日期</span>}
@@ -986,8 +988,8 @@ export default function Home() {
           <div className="panel-section activity-section">
             <div className="section-heading">
               <div>
-                <h2>本月活动</h2>
-                <p>搜索定位后可直接修改、复制或删除</p>
+                <h2>{selectedDateTitle}</h2>
+                <p>只显示上方日期对应的活动，可搜索后修改、复制或删除</p>
               </div>
               {!!activities.length && (
                 <button
@@ -1001,48 +1003,28 @@ export default function Home() {
                 </button>
               )}
             </div>
-            {!!activities.length && (
+            {!!selectedDateActivities.length && (
               <>
                 <div className="activity-tools">
                   <div className="activity-search">
                     <MagnifyingGlassIcon size={16} weight="bold" aria-hidden="true" />
                     <input
                       type="search"
-                      aria-label="搜索本月活动"
-                      placeholder="搜索日期、名称、时间或类型"
+                      aria-label="搜索当天活动"
+                      placeholder="搜索名称、时间、类型或类别"
                       value={activityQuery}
                       onChange={(event) => setActivityQuery(event.target.value)}
                     />
                   </div>
-                  <select
-                    className="activity-day-filter"
-                    aria-label="按日期筛选活动"
-                    value={activityDay}
-                    onChange={(event) => setActivityDay(event.target.value)}
-                  >
-                    <option value="">全部日期</option>
-                    {activityDates.map((date) => {
-                      const day = Number(date.slice(-2));
-                      const count = activities.filter((activity) => activity.date === date).length;
-                      return (
-                        <option value={date} key={date}>
-                          {day}日 {dayLabel(month, day)} · {count}项
-                        </option>
-                      );
-                    })}
-                  </select>
                 </div>
                 <div className="activity-filter-status" aria-live="polite">
                   <span>
-                    显示 {filteredActivities.length} / {activities.length} 项
+                    显示 {filteredActivities.length} / {selectedDateActivities.length} 项
                   </span>
-                  {(activityQuery || activityDay) && (
+                  {activityQuery && (
                     <button
                       type="button"
-                      onClick={() => {
-                        setActivityQuery("");
-                        setActivityDay("");
-                      }}
+                      onClick={() => setActivityQuery("")}
                     >
                       清除筛选
                     </button>
@@ -1051,24 +1033,27 @@ export default function Home() {
               </>
             )}
             <div className="activity-list">
-              {!activities.length && (
+              {!draft.date && (
                 <div className="empty-state">
                   <span>日</span>
-                  <p>还没有活动，从上方添加第一项吧。</p>
+                  <p>请先在上方选择日期，查看当天活动。</p>
                 </div>
               )}
-              {!!activities.length && !filteredActivities.length && (
+              {!!draft.date && !selectedDateActivities.length && (
+                <div className="empty-state">
+                  <span>日</span>
+                  <p>该日期还没有活动，从上方添加第一项吧。</p>
+                </div>
+              )}
+              {!!selectedDateActivities.length && !filteredActivities.length && (
                 <div className="empty-state compact-empty-state">
                   <span>搜</span>
-                  <p>没有找到匹配的活动，请换个关键词或日期。</p>
+                  <p>当天没有找到匹配的活动，请换个关键词。</p>
                   <button
                     type="button"
-                    onClick={() => {
-                      setActivityQuery("");
-                      setActivityDay("");
-                    }}
+                    onClick={() => setActivityQuery("")}
                   >
-                    查看全部活动
+                    查看当天全部活动
                   </button>
                 </div>
               )}
