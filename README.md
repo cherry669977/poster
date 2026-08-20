@@ -4,7 +4,9 @@
 
 ## 在线访问
 
-[打开活动海报工作台](https://tangzhen-poster-studio.snowy-scout-7985.chatgpt.site)
+[打开 GitHub Pages 版活动海报工作台](https://cherry669977.github.io/poster/)
+
+GitHub Pages 版会将活动与模板数据保存在当前浏览器中，无需服务器或独立域名。
 
 ## 本地开发
 
@@ -21,8 +23,10 @@ npm run dev
 npm test
 ```
 
-该命令会生成 vinext/Cloudflare Worker 构建，并运行日历布局与发布产物测试。
+该命令会生成 vinext/Cloudflare Worker 构建与 GitHub Pages 静态构建，并运行日历布局和发布产物测试。
 
 ## 部署说明
 
-项目包含服务端接口和 D1 数据库，完整版本由 Sites/Cloudflare Worker 承载；GitHub 用于保存源码与持续验证。GitHub Pages 仅支持静态站点，无法直接运行本项目的数据库功能。
+- GitHub Pages 静态版由 `.github/workflows/pages.yml` 在 `main` 分支更新时自动发布。
+- `npm run build:pages` 会在本地生成 `pages-dist` 发布目录。
+- 项目的 Sites/Cloudflare Worker 版本保留服务端接口和 D1 数据库能力。

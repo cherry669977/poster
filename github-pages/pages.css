@@ -1,0 +1,23 @@
+@font-face {
+  font-family: "Alibaba PuHuiTi ExtraBold";
+  src: url("/poster/alibaba-puhuiti-extrabold.ttf") format("truetype");
+  font-display: block;
+  font-style: normal;
+  font-weight: 800;
+}
+
+body::after {
+  content: "数据保存在当前浏览器";
+  position: fixed;
+  right: 18px;
+  bottom: 16px;
+  z-index: 50;
+  padding: 7px 11px;
+  border: 1px solid rgba(49, 91, 255, 0.18);
+  border-radius: 999px;
+  color: #315bff;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 5px 18px rgba(23, 32, 76, 0.1);
+  font-size: 12px;
+  pointer-events: none;
+}

@@ -186,6 +186,10 @@ function sortActivities(rows: Activity[]) {
 }
 
 export default function Home() {
+  const assetBase =
+    typeof window !== "undefined" && window.location.hostname.endsWith(".github.io")
+      ? "/poster"
+      : "";
   const [month, setMonth] = useState(localMonth);
   const [activities, setActivities] = useState<Activity[]>([]);
   const [config, setConfig] = useState<ScheduleConfig>(defaultConfig);
@@ -1191,7 +1195,7 @@ export default function Home() {
               <header className="poster-header">
                 <div className="poster-brand">
                   <img
-                    src="/tangzhen-logo.png"
+                    src={`${assetBase}/tangzhen-logo.png`}
                     alt="家在唐镇 乐唐党群服务站 给生活加点 TANG"
                     width="852"
                     height="130"

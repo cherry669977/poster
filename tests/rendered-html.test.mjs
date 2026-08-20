@@ -23,3 +23,16 @@ test("ships the finished poster studio instead of starter content", async () => 
   assert.equal(hostingConfig.d1, "DB");
   assert.match(hostingConfig.project_id, /^appgprj_/);
 });
+
+test("builds a GitHub Pages entrypoint with repository-relative assets", async () => {
+  const [html, localApi] = await Promise.all([
+    readFile(new URL("../pages-dist/index.html", import.meta.url), "utf8"),
+    readFile(new URL("../github-pages/local-api.ts", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(html, /\/poster\/assets\//);
+  assert.match(html, /\/poster\/favicon\.svg/);
+  assert.match(localApi, /localStorage/);
+  assert.match(localApi, /\/api\/schedule/);
+  assert.match(localApi, /\/api\/templates/);
+});
